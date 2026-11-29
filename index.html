@@ -38,7 +38,11 @@ img{max-width:100%;display:block}
 /* 大きな写真 */
 .hero{position:relative;min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:space-between;
   background:#1a2433 url(img/home/hero.jpg) 18% 60%/cover no-repeat;color:#fff;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,36,.55) 0%,rgba(8,20,36,.15) 45%,rgba(8,20,36,.25) 70%,rgba(8,20,36,.92) 100%)}
+.hero .slide{position:absolute;inset:0;background:url(img/home/hero2.jpg) center 70%/cover no-repeat;opacity:0;animation:fade 16s ease-in-out infinite}
+@keyframes fade{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.hero .slide{animation:none}}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,20,36,.55) 0%,rgba(8,20,36,.15) 45%,rgba(8,20,36,.25) 70%,rgba(8,20,36,.92) 100%)}
+.hero .copy,.hero .polas{z-index:2}
 .hero .copy{position:relative;text-align:center;padding:48px 16px 0;max-width:820px;margin:0 auto}
 .pill{display:inline-block;font-size:14px;font-weight:700;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}
 .hero h1{font-size:clamp(32px,8vw,56px);line-height:1.35;margin:18px 0 10px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 14px rgba(0,0,0,.45)}
@@ -83,6 +87,11 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,42,69,.12
 @media (max-width:520px){.about{grid-template-columns:1fr;text-align:center}.about img{margin:0 auto}.sns{justify-content:center}}
 .sns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sns a{text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;background:var(--navy);color:#fff;font-size:14px}
+.band{margin:46px -16px 0;min-height:260px;display:grid;place-items:center;text-align:center;color:#fff;position:relative;background-size:cover;background-repeat:no-repeat}
+@media (min-width:1072px){.band{border-radius:18px;margin-left:0;margin-right:0}}
+.band::before{content:"";position:absolute;inset:0;background:rgba(8,20,36,.35);border-radius:inherit}
+.band p{position:relative;margin:0;padding:0 16px;font-size:clamp(20px,5.4vw,30px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 12px rgba(0,0,0,.55);line-height:1.5}
+.band small{display:block;font-size:13px;font-weight:600;letter-spacing:0;opacity:.95}
 footer{background:var(--navy);color:#c9d6e2;text-align:center;font-size:12px;padding:22px 16px;margin-top:40px}
 footer a{color:#fff}
 </style>
@@ -94,6 +103,7 @@ footer a{color:#fff}
 </div></div>
 
 <div class="hero">
+  <div class="slide" aria-hidden="true"></div>
   <div class="copy">
     <span class="pill">堤防釣りの情報サイト</span>
     <h1>行ける日に、<br><em>ちゃんと釣る。</em></h1>
@@ -122,12 +132,15 @@ footer a{color:#fff}
     <h2>最近の釣果</h2>
     <p class="sec-sub">身近な堤防で、サビキやルアーで釣った魚たち。</p>
     <div class="catch">
+      <figure><img src="img/home/aji.jpg" alt="アジ" loading="lazy"><figcaption>アジ<small>黄色い尾びれがきれいな1匹</small></figcaption></figure>
       <figure><img src="img/home/aji_saba.jpg" alt="アジとサバ" loading="lazy"><figcaption>アジ・サバ<small>サビキで数釣り</small></figcaption></figure>
       <figure><img src="img/home/tsubasu.jpg" alt="ツバス" loading="lazy"><figcaption>ツバス<small>ハマチの小さいころ</small></figcaption></figure>
       <figure><img src="img/home/gashira.jpg" alt="ガシラ" loading="lazy"><figcaption>ガシラ<small>カサゴの関西での呼び名</small></figcaption></figure>
       <figure><img src="img/home/hero.jpg" alt="夕まずめの堤防" loading="lazy"><figcaption>夕まずめ<small>日の入り前後がいちばんの時合い</small></figcaption></figure>
     </div>
   </section>
+
+  <div class="band" style="background-image:url(img/home/band_evening.jpg);background-position:center 45%"><p>日が沈む前の30分が、勝負。<small>まずめの時間は、堤防予報でチェック</small></p></div>
 
   <section id="videos">
     <h2>1分でわかる釣り動画</h2>
@@ -143,6 +156,8 @@ footer a{color:#fff}
       <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>リールに糸を巻く方法</a>
     </div>
   </section>
+
+  <div class="band" style="background-image:url(img/home/band_blue.jpg);background-position:center 40%"><p>道具は、長く使える定番を。<small>動画で紹介した「次にそろえたい」品</small></p></div>
 
   <section id="gear">
     <h2>おすすめの釣り道具</h2>
