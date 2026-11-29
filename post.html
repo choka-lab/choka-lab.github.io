@@ -6,11 +6,12 @@
 <title>今週末の予報を画像で｜釣果ラボ</title>
 <meta name="description" content="釣り場と狙いを選ぶと、今週末の堤防予報を1枚の画像にします。保存やシェアもできます。">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<header>
-  <div class="brand"><img src="img/icon.svg" alt="" width="40" height="40"><div><h1>今週末の予報を画像で</h1>
+<nav class="topbar"><a class="tlogo" href="./"><img src="img/home/logo.jpg" alt="">釣果ラボ</a><div class="tnav"><a href="yohou.html">予報</a><a href="post.html" aria-current="page">画像</a><a href="log.html">ノート</a></div></nav>
+<header class="ph ph-post">
+  <div class="brand"><img src="img/home/logo.jpg" alt="" width="52" height="52"><div><h1>今週末の予報を画像で</h1>
   <p>釣り場と狙いを選ぶと、今週末の予報を1枚の画像にします。保存やシェアもできます　<a href="yohou.html">← 堤防予報へ</a></p></div></div>
 </header>
 <main>
@@ -70,77 +71,101 @@ function weekendDates(){
   return out;
 }
 
-const COL={s:"#0f8a5f",a:"#2f7fbf",b:"#c78a00",c:"#c0392b"};
+const COL={s:"#0f9a66",a:"#2f7fd0",b:"#d69a00",c:"#d6303f"};
 const FONT='"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
-let icon=null;
-const iconImg=new Image(); iconImg.onload=()=>{icon=iconImg;}; iconImg.src="img/icon.svg";
+// 画像の部品（写真・ロゴ・魚）を先に読み込む
+function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
+const ART=Promise.all([loadImg("img/home/hero2.jpg"),loadImg("img/home/logo.jpg"),loadImg("img/home/aji_sprite.png")])
+  .then(([photo,logo,fish])=>({photo,logo,fish}));
 
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function fitText(ctx,txt,max,size,weight){ let s=size; do{ ctx.font=`${weight} ${s}px ${FONT}`; s-=2; }while(ctx.measureText(txt).width>max && s>18); }
+// 縁取り文字
+function otext(ctx,txt,x,y,fill,stroke,lw){ ctx.lineJoin="round"; ctx.lineWidth=lw; ctx.strokeStyle=stroke; ctx.strokeText(txt,x,y); ctx.fillStyle=fill; ctx.fillText(txt,x,y); }
+function cover(ctx,img,x,y,w,h,fy){ const s=Math.max(w/img.width,h/img.height); const sw=w/s, sh=h/s; ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)*(fy??.5),sw,sh,x,y,w,h); }
 
-function draw(days, spot, fish, hasTide){
+function draw(days, spot, fish, hasTide, art){
   const cv=$("cv"), ctx=cv.getContext("2d"), W=1080, H=1350;
-  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#1680bf"); g.addColorStop(0.5,"#0b5c8c"); g.addColorStop(1,"#062c44");
+  // 背景：上に写真、下へ紺
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#123c63"); g.addColorStop(1,"#071a2c");
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  // 波
-  ctx.fillStyle="rgba(255,255,255,.08)"; ctx.beginPath(); ctx.moveTo(0,1230);
-  for(let x=0;x<=W;x+=10) ctx.lineTo(x,1230+Math.sin(x/90)*16); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.fill();
-  // 見出し
-  if(icon){ ctx.save(); rr(ctx,60,58,96,96,22); ctx.clip(); ctx.drawImage(icon,60,58,96,96); ctx.restore(); }
-  ctx.fillStyle="#fff"; ctx.textBaseline="alphabetic";
-  ctx.font=`800 64px ${FONT}`; ctx.fillText("今週末の堤防予報",180,122);
-  ctx.font=`600 30px ${FONT}`; ctx.globalAlpha=.9; fitText(ctx, spot+"　／　"+fish.name, 820, 32, 600); ctx.fillText(spot+"　／　"+fish.name,180,166); ctx.globalAlpha=1;
+  if(art.photo){ cover(ctx,art.photo,0,0,W,760,.35);
+    const f=ctx.createLinearGradient(0,0,0,760); f.addColorStop(0,"rgba(7,26,44,.35)"); f.addColorStop(.45,"rgba(7,26,44,.25)"); f.addColorStop(1,"rgba(7,26,44,1)");
+    ctx.fillStyle=f; ctx.fillRect(0,0,W,761); }
+  ctx.textBaseline="alphabetic"; ctx.textAlign="left";
+  // ロゴ
+  if(art.logo){ ctx.save(); ctx.beginPath(); ctx.arc(110,104,54,0,Math.PI*2); ctx.clip(); ctx.drawImage(art.logo,56,50,108,108); ctx.restore();
+    ctx.beginPath(); ctx.arc(110,104,54,0,Math.PI*2); ctx.lineWidth=5; ctx.strokeStyle="#ffd650"; ctx.stroke(); }
+  ctx.font=`800 40px ${FONT}`; otext(ctx,"釣果ラボ",184,118,"#fff","rgba(7,26,44,.8)",8);
+  // 大見出し
+  ctx.font=`900 104px ${FONT}`; otext(ctx,"今週末の",60,262,"#fff","#0b2a45",18);
+  const w1=ctx.measureText("今週末の").width;
+  otext(ctx,"堤防予報",60+w1,262,"#ffd650","#0b2a45",18);
+  // 地域と狙いの札
+  const tag=spot+"　／　"+fish.name; fitText(ctx,tag,880,38,800); const tw=ctx.measureText(tag).width;
+  ctx.fillStyle="#e2283c"; rr(ctx,60,290,tw+56,62,31); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.fillText(tag,88,334);
 
   // 日ごとのカード
-  const top=200, gap=30, n=Math.max(1,days.length), ch=(1180-top-gap*(n-1))/n;
+  const best=days.filter(d=>d.grade!=="c").slice().sort((a,b)=>b.best.score-a.best.score)[0];
+  const top=380, gap=26, n=Math.max(1,days.length), ch=Math.min(420,(835-gap*(n-1))/n);
   days.forEach((d,i)=>{
-    const y=top+i*(ch+gap), x=60, w=W-120;
-    ctx.fillStyle="#ffffff"; rr(ctx,x,y,w,ch,36); ctx.fill();
+    const y=top+i*(ch+gap), x=50, w=W-100;
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8;
+    ctx.fillStyle="#ffffff"; rr(ctx,x,y,w,ch,34); ctx.fill(); ctx.restore();
     const {txt,w:wd}=md(d.date); const G=GRADE[d.grade]; const b=d.best;
-    // 判定マーク
-    ctx.fillStyle=COL[d.grade]; rr(ctx,x+36,y+40,200,200,40); ctx.fill();
+    // 判定マーク（丸）
+    const mx=x+128, my=y+112;
+    ctx.fillStyle=COL[d.grade]; ctx.beginPath(); ctx.arc(mx,my,82,0,Math.PI*2); ctx.fill();
+    ctx.lineWidth=8; ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(mx,my,71,0,Math.PI*2); ctx.stroke();
     ctx.fillStyle="#fff"; ctx.textAlign="center";
-    ctx.font=`800 120px ${FONT}`; ctx.fillText(G[0],x+136,y+170);
-    ctx.font=`700 34px ${FONT}`; ctx.fillText(G[1],x+136,y+222);
+    ctx.font=`900 84px ${FONT}`; ctx.fillText(G[0],mx,my+28);
+    ctx.fillStyle=COL[d.grade]; rr(ctx,mx-78,my+74,156,46,23); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font=`800 30px ${FONT}`; ctx.fillText(G[1],mx,my+108);
     ctx.textAlign="left";
     // 日付と潮
-    ctx.fillStyle= wd===6?"#2f6fd0": wd===0?"#c0392b":"#14212b";
-    ctx.font=`800 62px ${FONT}`; ctx.fillText(txt,x+270,y+104);
+    const tx=x+262;
+    ctx.fillStyle= wd===6?"#2f6fd0": wd===0?"#d6303f":"#14212b";
+    ctx.font=`900 62px ${FONT}`; ctx.fillText(txt,tx,y+84);
     const dw=ctx.measureText(txt).width;
-    ctx.fillStyle="#e3f0f8"; rr(ctx,x+290+dw,y+56,120,60,30); ctx.fill();
-    ctx.fillStyle="#0b5c8c"; ctx.font=`800 34px ${FONT}`; ctx.fillText(d.tn,x+308+dw,y+98);
+    ctx.fillStyle="#e3f0f8"; rr(ctx,tx+dw+18,y+38,118,58,29); ctx.fill();
+    ctx.fillStyle="#0b5c8c"; ctx.font=`800 32px ${FONT}`; ctx.fillText(d.tn,tx+dw+36,y+79);
     // 狙う時間
-    ctx.fillStyle="#14212b";
-    const bestTxt = d.allStop ? "やめとけ："+b.stop[0] : `${hm(b.s)}〜${hm(b.e)}`;
-    const bestSub = d.allStop ? "" : b.label+(b.trend?"・"+b.trend:"");
-    if(d.allStop){ ctx.fillStyle="#c0392b"; fitText(ctx,bestTxt,w-310,46,800); ctx.fillText(bestTxt,x+270,y+180); }
-    else { ctx.font=`800 52px ${FONT}`; ctx.fillText(bestTxt,x+270,y+178);
-      ctx.fillStyle="#0b5c8c"; ctx.font=`700 36px ${FONT}`; ctx.fillText(bestSub,x+270,y+228); }
-    // 細目
+    if(d.allStop){ ctx.fillStyle="#d6303f"; fitText(ctx,"やめとけ："+b.stop[0],w-290,46,900); ctx.fillText("やめとけ："+b.stop[0],tx,y+166); }
+    else { ctx.fillStyle="#14212b"; ctx.font=`900 66px ${FONT}`; ctx.fillText(`${hm(b.s)}〜${hm(b.e)}`,tx,y+158);
+      const sub=b.label+(b.trend?"・"+b.trend:""); ctx.font=`800 34px ${FONT}`;
+      const sw=ctx.measureText(sub).width; ctx.fillStyle="#fff2c2"; rr(ctx,tx-6,y+176,sw+24,50,12); ctx.fill();
+      ctx.fillStyle="#8a5a00"; ctx.fillText(sub,tx+6,y+213); }
+    // いちばんの日
+    if(best && best.date===d.date && days.length>1){
+      ctx.save(); ctx.translate(x+w-20,y-6); ctx.rotate(.06);
+      ctx.fillStyle="#e2283c"; rr(ctx,-260,-14,260,64,14); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.font=`900 34px ${FONT}`; ctx.textAlign="center"; ctx.fillText("行くならこの日！",-130,30); ctx.restore(); ctx.textAlign="left"; }
+    // 細目（2段）
     const hi=d.hiLo.filter(z=>z.hi).map(z=>hm(z.m)).join("・")||"—";
     const lo=d.hiLo.filter(z=>!z.hi).map(z=>hm(z.m)).join("・")||"—";
-    const facts=[
-      ["満潮", hasTide?hi:"—"], ["干潮", hasTide?lo:"—"],
-      ["風", `${b.dir} ${b.wind.toFixed(0)}m/s`], ["波", b.wave===null?"—":b.wave.toFixed(1)+"m"],
-      ["雨", b.rain<0.2?"なし":b.rain.toFixed(1)+"mm"], ["日の出", hm(d.sr)]
-    ];
-    // 1段目：満潮・干潮（2列）、2段目：風・波・雨・日の出（4列）
-    const fy=y+Math.max(300, ch-150);
-    facts.forEach((f,j)=>{
-      const row = j<2 ? 0 : 1, k = row===0 ? j : j-2;
-      // 2段目は風を広めに（風・波・雨・日の出 = 32%・21%・21%・26%）
-      const fr = row===0 ? [0,.5,1] : [0,.32,.53,.74,1];
-      const inner=w-72, colW=(fr[k+1]-fr[k])*inner, cx=x+36+fr[k]*inner, cy=fy+row*64;
-      ctx.fillStyle="#5a6b78"; ctx.font=`600 28px ${FONT}`; ctx.fillText(f[0],cx,cy);
-      const lw=ctx.measureText(f[0]).width+12;
-      ctx.fillStyle="#14212b"; fitText(ctx,f[1],colW-lw-16,34,800);
-      ctx.fillText(f[1],cx+lw,cy); });
+    const rows=[[["満潮", hasTide?hi:"—"],["干潮", hasTide?lo:"—"]],
+                [["風",`${b.dir} ${b.wind.toFixed(0)}m/s`],["波",b.wave===null?"—":b.wave.toFixed(1)+"m"],["雨",b.rain<0.2?"なし":b.rain.toFixed(1)+"mm"],["日の出",hm(d.sr)]]];
+    const fy=y+ch-112;
+    ctx.fillStyle="#f2f6f9"; rr(ctx,x+24,fy-44,w-48,124,20); ctx.fill();
+    rows.forEach((row,r)=>{
+      const fr = r===0 ? [0,.5,1] : [0,.32,.53,.74,1];
+      row.forEach((f,k)=>{
+        const inner=w-96, colW=(fr[k+1]-fr[k])*inner, cx=x+48+fr[k]*inner, cy=fy+r*58;
+        ctx.fillStyle="#5a6b78"; ctx.font=`700 26px ${FONT}`; ctx.fillText(f[0],cx,cy);
+        const lw=ctx.measureText(f[0]).width+10;
+        ctx.fillStyle="#14212b"; fitText(ctx,f[1],colW-lw-14,32,800); ctx.fillText(f[1],cx+lw,cy); });
+    });
   });
-  // フッター
-  ctx.fillStyle="#fff"; ctx.globalAlpha=.92; ctx.font=`700 32px ${FONT}`; ctx.textAlign="left";
-  ctx.fillText("予報ツール  choka-lab.github.io",60,1292);
-  ctx.textAlign="right"; ctx.fillText("@choka_lab",W-60,1292); ctx.textAlign="left"; ctx.globalAlpha=1;
-  ctx.font=`500 22px ${FONT}`; ctx.globalAlpha=.7; ctx.fillText("※予報です。現地の状況と安全を優先してください　データ：Open-Meteo.com",60,1330); ctx.globalAlpha=1;
+  // 下の帯
+  ctx.fillStyle="rgba(255,255,255,.08)"; ctx.beginPath(); ctx.moveTo(0,1232);
+  for(let x=0;x<=W;x+=10) ctx.lineTo(x,1232+Math.sin(x/80)*12); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.fill();
+  if(art.fish){ const fw=art.fish.width*.6, fh=art.fish.height*.6; ctx.drawImage(art.fish,W/2-fw/2+40,1276-fh/2-6,fw,fh); }
+  ctx.fillStyle="#fff"; ctx.font=`800 34px ${FONT}`; ctx.textAlign="left";
+  ctx.fillText("choka-lab.github.io",60,1288);
+  ctx.fillStyle="#ffd650"; ctx.textAlign="right"; ctx.fillText("@choka_lab",W-60,1288); ctx.textAlign="left";
+  ctx.fillStyle="rgba(255,255,255,.7)"; const note="◎行くべき ○いい日 △微妙 ×やめとけ　※予報です。現地の状況と安全を優先　データ：Open-Meteo.com";
+  fitText(ctx,note,W-120,22,500); ctx.fillText(note,60,1328);
 }
 
 function postText(days, spot, fish){
@@ -164,7 +189,7 @@ async function make(){
     if(!days.length) throw new Error("no days");
     const spot=SPOTS[si][1]===null?"指定の地点":SPOTS[si][0].replace("・"," ");
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
-    draw(days, spot, FISH[fi], res.hasTide);
+    draw(days, spot, FISH[fi], res.hasTide, await ART);
     $("text").value=postText(days, spot, FISH[fi]);
     $("out").classList.remove("hide");
     $("status").textContent="できました。保存やシェアができます。";
@@ -196,14 +221,14 @@ $("copy").addEventListener("click", async ()=>{
 // ?raw=1 のときは画像だけを原寸で表示（画像の書き出し用）
 if(new URLSearchParams(location.search).get("raw")){
   document.body.style.margin="0"; document.body.style.background="#000";
-  document.querySelector("header").style.display="none"; document.querySelector("footer").style.display="none";
+  document.querySelector("header").style.display="none"; const tb=document.querySelector(".topbar"); if(tb) tb.style.display="none"; document.querySelector("footer").style.display="none";
   document.querySelectorAll("main > section.card:first-child, #status, #out .btns, #out .hint, #out label, #text").forEach(e=>e.style.display="none");
   const m=document.querySelector("main"); m.style.padding="0"; m.style.maxWidth="none";
   const o=$("out"); o.style.cssText="padding:0;border:0;margin:0;background:none";
   const cv=$("cv"); cv.style.cssText="width:1080px;max-width:none;border:0;border-radius:0;display:block";
 }
 // アイコンを読み込んでから作る
-if(iconImg.complete) make(); else { iconImg.onload=()=>{icon=iconImg; make();}; iconImg.onerror=make; }
+make();
 })();
 </script>
 </body>
