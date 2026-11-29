@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>釣果ラボ 堤防予報</title>
+<meta name="description" content="行ける日の潮回り・満潮干潮・まずめ・風・波から、堤防釣りに行くならどの日のどの時間かを判定します。">
+<meta property="og:title" content="釣果ラボ 堤防予報">
+<meta property="og:description" content="行くならこの日・この時間。潮・まずめ・風・波から堤防釣りの日を判定。">
+<meta property="og:image" content="https://choka-lab.github.io/img/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://choka-lab.github.io/yohou.html">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="img/icon.svg" alt="" width="40" height="40"><div><h1>釣果ラボ 堤防予報</h1>
+  <p>行ける日が少ない人のための「行くならこの日・この時間」判定　<a href="./">← ホーム</a></p></div></div>
+</header>
+<main>
+  <a class="cta" href="post.html">📷 今週末の予報を画像で見る・シェアする →</a>
+  <a class="cta" href="log.html">📒 釣果ノート：行った日を記録して、予報が当たったか確かめる →</a>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <label for="spot">釣り場の地域</label>
+        <select id="spot"></select>
+      </div>
+      <div>
+        <label for="fish">狙い（魚・釣り方）</label>
+        <select id="fish"></select>
+      </div>
+    </div>
+    <div id="custom" class="row hide" style="margin-top:10px">
+      <div><label for="lat">緯度</label><input id="lat" type="number" step="0.01" placeholder="34.96"></div>
+      <div><label for="lon">経度</label><input id="lon" type="number" step="0.01" placeholder="136.64"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="go">予報を見る</button>
+      <button class="btn sub" id="here">現在地を使う</button>
+    </div>
+    <p class="hint">現在地は小数2けた（約1km）に丸めて、気象データの取得だけに使います。保存も送信もしません。</p>
+  </section>
+
+  <section class="card">
+    <label>行ける日（タップで選ぶ。選ばなければ全部の日を表示）</label>
+    <div class="chips" id="days"></div>
+  </section>
+
+  <div id="status">地域と狙いを選んで「予報を見る」を押してください。</div>
+  <div id="list"></div>
+
+  <section class="card hide" id="sharebox">
+    <label for="share">シェア用の文章（コピーして使えます）</label>
+    <textarea id="share"></textarea>
+    <div class="btns"><button class="btn" id="copy">コピー</button></div>
+  </section>
+
+  <section class="card">
+    <label>釣果ラボの SNS</label>
+    <div class="sns" id="sns"></div>
+    <p class="hint">ほしい釣り場がないときは、X か Instagram で「地点リクエスト：〇〇港」と送ってください。順番に増やします。</p>
+    <div class="btns"><a class="btn sub" href="https://x.com/intent/post?text=%40choka_lab%20%E5%9C%B0%E7%82%B9%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%EF%BC%9A" target="_blank" rel="noopener">X で地点をリクエスト</a></div>
+  </section>
+
+  <section class="card">
+    <label>おすすめの釣り道具</label>
+    <p class="hint">動画で紹介した道具の「次にそろえたい定番品」を、楽天ROOMにまとめています。</p>
+    <div class="btns"><a class="btn" href="https://room.rakuten.co.jp/room_ea357ff9d4/items" target="_blank" rel="noopener sponsored">楽天ROOMを見る</a></div>
+    <p class="hint">※PR：楽天ROOMのリンクから商品が購入されると、釣果ラボに紹介料が入ることがあります。</p>
+  </section>
+</main>
+<footer>
+  <p>◎＝行くべき（85点以上）　○＝いい日（72点以上）　△＝微妙（55点以上）　×＝やめとけ。潮・風・波・雨と、まずめに潮が動くかを点数にしています。釣れることを約束するものではありません。</p>
+  <p>潮回りは月齢からの目安、満潮・干潮の時刻と潮位は海況モデルの予測値で、港の潮見表とずれることがあります。風や波が強い日、立入禁止の場所には行かないでください。ライフジャケットを着けましょう。</p>
+  <p>気象・海況データ：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）</p>
+</footer>
+
+<script src="forecast.js"></script>
+<script>
+(function(){
+"use strict";
+const {fillSpotSelect,prefTag,SPOTS,FISH,GRADE,store,ymd,md,hm,getData,analyze,spotLatLon,SNS} = window.ChokaLab;
+const $ = id => document.getElementById(id);
+
+fillSpotSelect($("spot"));
+FISH.forEach((f,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=f.name; $("fish").appendChild(o); });
+$("spot").value = store.get("spot", 0);
+$("fish").value = store.get("fish", 0);
+$("lat").value = store.get("lat", "");
+$("lon").value = store.get("lon", "");
+SNS.forEach(([n,u])=>{ const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; a.textContent=n; $("sns").appendChild(a); });
+
+let picked = new Set(store.get("days", []));
+let hereLoc = null, last = null;
+
+function toggleCustom(){ $("custom").classList.toggle("hide", SPOTS[+$("spot").value][1] !== null); }
+toggleCustom();
+$("spot").addEventListener("change", ()=>{ hereLoc=null; toggleCustom(); });
+
+function drawDayChips(){
+  const box=$("days"); box.innerHTML="";
+  const t=new Date(); const valid=new Set();
+  for(let i=0;i<8;i++){
+    const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);
+    const k=ymd(d); valid.add(k);
+    const c=document.createElement("span");
+    c.className="chip"+(picked.has(k)?" on":"")+((d.getDay()===0||d.getDay()===6)?" we":"");
+    c.textContent=md(k).txt+(i===0?" 今日":"");
+    c.setAttribute("role","button"); c.tabIndex=0;
+    const flip=()=>{ picked.has(k)?picked.delete(k):picked.add(k); store.set("days",[...picked]); drawDayChips(); if(last) render(last); };
+    c.addEventListener("click",flip);
+    c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();} });
+    box.appendChild(c);
+  }
+  let changed=false; [...picked].forEach(k=>{ if(!valid.has(k)){picked.delete(k);changed=true;} });
+  if(changed) store.set("days",[...picked]);
+}
+drawDayChips();
+
+function tideSvg(series, best){
+  if(!series) return "";
+  const vals=series.filter(v=>v!==null); if(vals.length<2) return "";
+  const mn=Math.min(...vals), mx=Math.max(...vals), r=(mx-mn)||1, W=300, Hh=50;
+  const pts=series.map((v,i)=>[(i/(series.length-1))*W, v===null?null:4+(1-(v-mn)/r)*(Hh-8)]).filter(p=>p[1]!==null);
+  const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const x1=(best.s/1440)*W, x2=(best.e/1440)*W;
+  const ticks=[0,6,12,18,24].map(h=>`<text x="${Math.min(W-8,Math.max(2,(h/24)*W-4))}" y="${Hh+8}" font-size="7" fill="currentColor" opacity=".6">${h}</text>`).join("");
+  return `<svg class="tide" viewBox="0 0 ${W} ${Hh+10}" preserveAspectRatio="none" role="img" aria-label="潮位の動き（0時〜24時）">
+    <rect x="${x1}" y="0" width="${Math.max(2,x2-x1)}" height="${Hh}" fill="var(--sea2)"/>
+    <path d="${path}" fill="none" stroke="var(--sea)" stroke-width="2" vector-effect="non-scaling-stroke"/>${ticks}</svg>`;
+}
+
+function render(res){
+  const {days,hasTide}=res;
+  const list=$("list"); list.innerHTML="";
+  const show = picked.size ? days.filter(d=>picked.has(d.date)) : days;
+  if(!show.length){ list.innerHTML='<div class="card">選んだ日の予報がまだありません（予報は8日先まで）。</div>'; return; }
+  const top = show.filter(d=>d.grade!=="c").slice().sort((a,b)=>b.best.score-a.best.score)[0];
+  show.forEach(d=>{
+    const {txt,w}=md(d.date); const g=GRADE[d.grade]; const b=d.best;
+    const hi=d.hiLo.filter(x=>x.hi).map(x=>hm(x.m)).join("・")||"—";
+    const lo=d.hiLo.filter(x=>!x.hi).map(x=>hm(x.m)).join("・")||"—";
+    const isTop = top && top.date===d.date;
+    const card=document.createElement("section");
+    card.className="card"+(isTop?" top":"");
+    card.innerHTML=`<div class="day">
+      <div class="mark m-${d.grade}"><b>${g[0]}</b><span>${g[1]}</span></div>
+      <div>
+        <div class="dhead"><h3 class="${w===6?"sat":w===0?"sun":""}">${txt}</h3><span class="tag">${d.tn}</span>${isTop?'<span class="tag">この中でいちばん</span>':""}</div>
+        ${d.allStop?`<div class="warn">やめとけ：${b.stop.join("・")}</div>`:
+        `<div class="best">${hm(b.s)}〜${hm(b.e)}　${b.label}${b.trend?"・"+b.trend:""} <small>${b.score}点</small></div>`}
+        <div class="facts">
+          <span>満潮 <b>${hasTide?hi:"—"}</b></span><span>干潮 <b>${hasTide?lo:"—"}</b></span>
+          <span>日の出 <b>${hm(d.sr)}</b></span><span>日の入 <b>${hm(d.ss)}</b></span>
+          <span>風 <b>${b.dir} ${b.wind.toFixed(0)}m/s</b></span>
+          <span>波 <b>${b.wave===null?"—":b.wave.toFixed(1)+"m"}</b></span>
+          <span>雨 <b>${b.rain<0.2?"なし":b.rain.toFixed(1)+"mm"}</b></span>
+        </div>
+        ${tideSvg(d.series,b)}
+        <div class="why">点数のうちわけ（${b.label}）：${b.why}　／満点100</div>
+      </div></div>`;
+    list.appendChild(card);
+  });
+  const spot = hereLoc ? "現在地周辺" : SPOTS[+$("spot").value][0].replace("・"," ");
+  const fish = FISH[+$("fish").value];
+  const lines = show.map(d=>{ const {txt}=md(d.date); const g=GRADE[d.grade][0]; const b=d.best;
+    return d.allStop ? `${txt} ${g} ${d.tn} やめとけ（${b.stop[0]}）` : `${txt} ${g} ${d.tn} ${hm(b.s)}〜${hm(b.e)} ${b.label}${b.trend?"・"+b.trend:""} 風${b.wind.toFixed(0)}m`; });
+  $("share").value = `【釣果ラボ 堤防予報】\n${spot}／${fish.name}\n\n${lines.join("\n")}\n\n◎行くべき ○いい日 △微妙 ×やめとけ\n※予報です。現地の状況と安全を優先してください\n予報ツール→ choka-lab.github.io\n#釣果ラボ #堤防釣り ${hereLoc?"":prefTag(+$("spot").value)} ${fish.tags}`.replace(/  +/g," ");
+  $("sharebox").classList.remove("hide");
+}
+
+async function run(){
+  const si=+$("spot").value, fi=+$("fish").value;
+  store.set("spot",si); store.set("fish",fi);
+  let ll;
+  if(hereLoc){ ll=[Math.round(hereLoc[0]*100)/100, Math.round(hereLoc[1]*100)/100]; }
+  else { ll=spotLatLon(si,$("lat").value,$("lon").value);
+    if(!ll){ $("status").textContent="緯度・経度を数字で入れてください。"; return; }
+    if(SPOTS[si][1]===null){ store.set("lat",ll[0]); store.set("lon",ll[1]); } }
+  $("status").textContent="予報を取り寄せています…";
+  $("go").disabled=true;
+  try{
+    last=analyze(await getData(ll[0],ll[1]), FISH[fi]);
+    $("status").textContent = last.hasTide ? "8日分の判定です。枠で囲んだ日が、選んだ日の中でいちばんです。" : "この場所は潮位の予測が取れなかったため、潮回りだけで判定しています。";
+    render(last);
+  }catch(e){
+    $("status").textContent="予報を取得できませんでした。電波のよい所でもう一度お試しください。";
+  }finally{ $("go").disabled=false; }
+}
+
+$("go").addEventListener("click", ()=>{ hereLoc=null; run(); });
+$("fish").addEventListener("change", ()=>{ if(last) run(); });
+$("here").addEventListener("click", ()=>{
+  if(!navigator.geolocation){ $("status").textContent="この端末では現在地が使えません。"; return; }
+  $("status").textContent="現在地を確認しています…";
+  navigator.geolocation.getCurrentPosition(p=>{ hereLoc=[p.coords.latitude,p.coords.longitude]; run(); },
+    ()=>{ $("status").textContent="現在地が取れませんでした。地域を選んでください。"; }, {timeout:10000, maximumAge:600000});
+});
+$("copy").addEventListener("click", async ()=>{
+  const t=$("share"); try{ await navigator.clipboard.writeText(t.value); $("copy").textContent="コピーしました"; }
+  catch(e){ t.select(); try{document.execCommand("copy"); $("copy").textContent="コピーしました";}catch(_){} }
+  setTimeout(()=>{$("copy").textContent="コピー";},1500);
+});
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* 釣果ラボ 堤防予報：計算の共通部分（index.html と post.html で使う） */
+/* 釣果ラボ 堤防予報：計算の共通部分（yohou.html・post.html・log.html で使う） */
 (function(global){
 "use strict";
 
