@@ -92,6 +92,13 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,42,69,.12
 .band::before{content:"";position:absolute;inset:0;background:rgba(8,20,36,.35);border-radius:inherit}
 .band p{position:relative;margin:0;padding:0 16px;font-size:clamp(20px,5.4vw,30px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 12px rgba(0,0,0,.55);line-height:1.5}
 .band small{display:block;font-size:13px;font-weight:600;letter-spacing:0;opacity:.95}
+#today h2 .upd{font-size:13px;font-weight:700;color:#fff;background:var(--red,#e2283a);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.today{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.today li{background:#fff;color:#1b2733;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(11,42,69,.08)}
+.today .m{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#ffd84f;color:#0b2a45}
+.today .m.g-s{background:#e2283a;color:#fff}
+.today small{color:#5b6b7a;width:100%;padding-left:44px;margin-top:-6px}
+#today .more{display:inline-block;margin-top:12px;font-weight:700}
 footer{background:var(--navy);color:#c9d6e2;text-align:center;font-size:12px;padding:22px 16px;margin-top:40px}
 footer a{color:#fff}
 </style>
@@ -99,7 +106,7 @@ footer a{color:#fff}
 <body>
 <div class="top"><div class="in">
   <a class="logo" href="./"><img src="img/home/logo.jpg" alt="">釣果ラボ</a>
-  <nav class="nav"><a href="yohou.html">堤防予報</a><a class="opt" href="#videos">動画</a><a class="opt" href="#gear">道具</a><a href="#about">自己紹介</a></nav>
+  <nav class="nav"><a href="kyou.html">今日</a><a href="yohou.html">堤防予報</a><a class="opt" href="#videos">動画</a><a class="opt" href="#gear">道具</a><a href="#about">自己紹介</a></nav>
 </div></div>
 
 <div class="hero">
@@ -118,6 +125,14 @@ footer a{color:#fff}
 </div>
 
 <main>
+  <!--DAILY-->
+  <section id="today">
+    <h2>今日の堤防情報 <small class="upd">2026年12月1日（火） 更新</small></h2>
+    <p class="sec-sub">全国43か所の堤防を毎朝判定。◎・○の釣り場は今日 3 か所。今の時期は アジ・メバル・カサゴ（ガシラ）・カレイ。</p>
+    <ul class="today"><li><span class="m g-a">○</span><b>兵庫・明石</b><small>アジ（サビキ）・夕まずめ 15:19〜</small></li><li><span class="m g-a">○</span><b>岡山・玉野（宇野）</b><small>アジ（サビキ）・夕まずめ 15:23〜</small></li><li><span class="m g-a">○</span><b>鹿児島・鹿児島港</b><small>なんでも（家族で安全に）・日中 8:29〜</small></li></ul>
+    <a class="more" href="kyou.html">全国の今日の堤防情報を見る →</a>
+  </section>
+  <!--/DAILY-->
   <section>
     <h2>釣果ラボでできること</h2>
     <p class="sec-sub">どれも無料。スマホでそのまま使えます。</p>

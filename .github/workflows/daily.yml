@@ -1,0 +1,36 @@
+# 釣果ラボ：毎朝 4:30（日本時間）に「今日の堤防情報」を作って公開する
+name: daily
+
+on:
+  schedule:
+    - cron: "30 19 * * *"   # 協定世界時 19:30 ＝ 日本時間 4:30（GitHub の混み具合で数十分遅れることがある）
+  workflow_dispatch:         # GitHub の画面から手で動かすこともできる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 今日の堤防情報を作る
+        env:
+          TZ: Asia/Tokyo
+        run: python tools/daily.py
+      - name: 変わったところを公開する
+        run: |
+          git config user.name "choka-lab-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kyou.html daily data index.html
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "今日の堤防情報 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          git push
