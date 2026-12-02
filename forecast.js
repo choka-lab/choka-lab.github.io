@@ -97,6 +97,18 @@ async function getDataDay(lat, lon, date){
   return {W: await a.json(), S: b.ok ? await b.json() : null};
 }
 
+// 満潮・干潮の並びから、小さな山・谷を取り除く（同じ種類が続いたら高い満潮・低い干潮を残す）
+function cleanExt(list, thr){
+  const L=list.slice();
+  const merge=()=>{ for(let i=1;i<L.length;){ if(L[i].hi===L[i-1].hi){
+    const dropPrev = L[i].hi ? L[i].h>=L[i-1].h : L[i].h<=L[i-1].h; L.splice(dropPrev?i-1:i,1); } else i++; } };
+  merge();
+  for(;;){ let k=-1, mn=thr;
+    for(let i=1;i<L.length;i++){ const d=Math.abs(L[i].h-L[i-1].h); if(d<mn){ mn=d; k=i; } }
+    if(k<0) break; L.splice(k-1,2); merge(); }
+  return L;
+}
+
 function analyze(data, fish){
   const W=data.W, S=data.S, H=W.hourly;
   const lv = S && S.hourly && S.hourly.sea_level_height_msl ? S.hourly.sea_level_height_msl : null;
@@ -108,15 +120,20 @@ function analyze(data, fish){
     const d=[]; for(let i=1;i<lv.length;i++){ if(lv[i]!==null&&lv[i-1]!==null) d.push(Math.abs(lv[i]-lv[i-1])); }
     d.sort((x,y)=>x-y); if(d.length) ref=Math.max(0.05, d[Math.floor(d.length*0.9)]);
   }
-  const ext=[];
+  let ext=[];
   if(hasTide){
+    const raw=[];
     for(let i=1;i<lv.length-1;i++){
       const a=lv[i-1],b=lv[i],c=lv[i+1]; if(a===null||b===null||c===null) continue;
       const isHi = b>=a && b>c, isLo = b<=a && b<c;
       if(!isHi && !isLo) continue;
       const den=(a-2*b+c); const off = den!==0 ? 0.5*(a-c)/den : 0;
-      ext.push({t:H.time[i].slice(0,10), m:toMin(H.time[i])+off*60, h:b-0.25*(a-c)*off, hi:isHi});
+      raw.push({tm:Date.parse(H.time[i]+":00Z")/60000+off*60, h:b-0.25*(a-c)*off, hi:isHi});
     }
+    // 潮位のわずかな上下（8cm未満。潮位差の小さい日本海側は潮位差の1割未満）は満潮・干潮に数えない。日をまたぐ時刻は正しい日に入れる
+    const lvs=lv.filter(v=>v!==null), rng=Math.max(...lvs)-Math.min(...lvs);
+    ext=cleanExt(raw, Math.min(0.08, 0.1*rng)).map(x=>{ const s=new Date(Math.round(x.tm)*60000).toISOString();
+      return {t:s.slice(0,10), m:toMin(s), h:x.h, hi:x.hi}; });
   }
 
   const days=[];

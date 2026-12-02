@@ -114,6 +114,32 @@ def fetch_all():
 
 
 # ---------------------------------------------------------------- 判定（forecast.js の analyze と同じ）
+def clean_ext(lst, thr):
+    """満潮・干潮の並びから小さな山・谷を除く（forecast.js の cleanExt と同じ）"""
+    L = list(lst)
+
+    def merge():
+        i = 1
+        while i < len(L):
+            if L[i]["hi"] == L[i - 1]["hi"]:
+                drop_prev = L[i]["h"] >= L[i - 1]["h"] if L[i]["hi"] else L[i]["h"] <= L[i - 1]["h"]
+                del L[i - 1 if drop_prev else i]
+            else:
+                i += 1
+    merge()
+    while True:
+        k, mn = -1, thr
+        for i in range(1, len(L)):
+            d = abs(L[i]["h"] - L[i - 1]["h"])
+            if d < mn:
+                mn, k = d, i
+        if k < 0:
+            break
+        del L[k - 1:k + 1]
+        merge()
+    return L
+
+
 def analyze_day(W, S, fish, date):
     H = W["hourly"]
     sh = (S or {}).get("hourly") or {}
@@ -136,7 +162,13 @@ def analyze_day(W, S, fish, date):
                 continue
             den = a - 2 * b + c
             off = 0.5 * (a - c) / den if den else 0
-            ext.append(dict(t=H["time"][i][:10], m=to_min(H["time"][i]) + off * 60, h=b - 0.25 * (a - c) * off, hi=hi))
+            ext.append(dict(tm=dt.datetime.fromisoformat(H["time"][i]) + dt.timedelta(minutes=off * 60),
+                            h=b - 0.25 * (a - c) * off, hi=hi))
+        # 潮位のわずかな上下（8cm未満。潮位差の小さい日本海側は潮位差の1割未満）は満潮・干潮に数えない。日をまたぐ時刻は正しい日に入れる
+        lvs = [v for v in lv if v is not None]
+        thr = min(0.08, 0.1 * (max(lvs) - min(lvs)))
+        ext = [dict(t=x["tm"].strftime("%Y-%m-%d"), m=x["tm"].hour * 60 + x["tm"].minute + x["tm"].second / 60,
+                    h=x["h"], hi=x["hi"]) for x in clean_ext(ext, thr)]
     di = W["daily"]["time"].index(date)
     sr, ss = to_min(W["daily"]["sunrise"][di]), to_min(W["daily"]["sunset"][di])
     idx = [i for i, t in enumerate(H["time"]) if t[:10] == date]

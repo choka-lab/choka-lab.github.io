@@ -50,7 +50,7 @@
     <div class="chips" id="days"></div>
   </section>
 
-  <div id="status">地域と狙いを選んで「予報を見る」を押してください。</div>
+  <div id="status">予報を取り寄せています…</div>
   <div id="list"></div>
 
   <section class="card hide" id="sharebox">
@@ -193,6 +193,8 @@ async function run(){
 }
 
 $("go").addEventListener("click", ()=>{ hereLoc=null; run(); });
+// 開いたらすぐ、前回の地域（初めては三重・四日市）とアジ（サビキ）の予報を出す
+if(spotLatLon(+$("spot").value,$("lat").value,$("lon").value)) run(); else $("status").textContent="地域と狙いを選んで「予報を見る」を押してください。";
 $("fish").addEventListener("change", ()=>{ if(last) run(); });
 $("here").addEventListener("click", ()=>{
   if(!navigator.geolocation){ $("status").textContent="この端末では現在地が使えません。"; return; }
