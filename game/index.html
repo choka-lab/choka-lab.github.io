@@ -211,7 +211,7 @@ const RIGS = {
   lure:{name:"ルアー",cast:true,min:10,max:40,
     desc:"金属のルアーを投げて巻いてきます。巻いている間や、しずんでいく間に食いつきます。",
     tg:["ツバス","サバ"], base:{tsubasu:0.55,saba:0.8,aji:0.06,can:0.02},
-    sig:"長押しで巻く・はなすとしずむ"}
+    sig:"指でぐるぐる回して巻く・止めるとしずむ"}
 };
 const RIG_ORDER = ["sabiki","nage","uki","lure"];
 
@@ -321,7 +321,7 @@ const G={
   state:"ready", holding:false, downAt:0,
   power:0, powDir:1, rodA:-0.95, rodTargetA:-0.95, rodBend:0, rodShake:0,
   hook:null, fly:null, app:null, fish:null, waitT:0, hintShown:false,
-  tension:0, over:0, slack:0, catchN:0, land:null, lastCatch:null, bobY:0, ripples:[], parts:[], bubbles:[],
+  crankAcc:0, crankW:0, tension:0, over:0, slack:0, catchN:0, land:null, lastCatch:null, bobY:0, ripples:[], parts:[], bubbles:[],
   amb:[], stars:[], clouds:[], birds:[], weeds:[], rocks:[], tickAcc:0, dragAcc:0, msgT:0, floatSink:0, comase:[]
 };
 window.G=G;
@@ -493,7 +493,24 @@ function up(){
   if(G.state==="charge") cast();
   else if(G.state==="wait" && held<0.3 && G.rig!=="lure" && !(G.app&&(G.app.st==="bite"||G.app.st==="nibble"))){ G.rodA-=0.08; }
 }
-cv.addEventListener("pointerdown",e=>{ e.preventDefault(); down(); });
+cv.addEventListener("pointerdown",e=>{ e.preventDefault(); crankP=null; crankH=null; down(); });
+// ぐるぐる：指の進む向きがどれだけ回ったかを数える（画面のどこでかいてもよい）
+let crankP=null, crankH=null;
+window.addEventListener("pointermove",e=>{
+  if(!G.holding||G.scene!=="play") return; const p={x:e.clientX,y:e.clientY};
+  if(!crankP){ crankP=p; return; }
+  const dx=p.x-crankP.x, dy=p.y-crankP.y; if(Math.hypot(dx,dy)<3) return;
+  const h=Math.atan2(dy,dx);
+  if(crankH!==null){ let d=h-crankH; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; if(Math.abs(d)<1.6){ G.crankAcc+=Math.abs(d); G.reelAng=(G.reelAng||0)+Math.abs(d); } }
+  crankH=h; crankP=p;
+},{passive:true});
+// 巻く速さ（0〜1.6）。ぐるぐるの速さで決まる。やさしいは長押しだけでも巻ける
+function reelRate(){
+  if(!G.holding) return 0;
+  const c=clamp(G.crankW/(3*Math.PI),0,1.6);
+  const hold = (G.diff==="easy" && T-G.downAt>0.25)? 0.6 : 0;
+  return Math.max(c>0.12?c:0, hold);
+}
 window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up);
 window.addEventListener("keydown",e=>{ if(e.code==="Space"&&!e.repeat){ e.preventDefault(); down(); } });
 window.addEventListener("keyup",e=>{ if(e.code==="Space"){ e.preventDefault(); up(); } });
@@ -550,7 +567,7 @@ function setHook(){
   G.fish={sp:a.sp,cm:a.cm,x:G.hook.x,d:G.hook.d,pw:s.power*(0.78+0.5*sr)*(1+(n-1)*0.25),st:1,mode:"rest",mt:rnd(0.4,1),pull:0,n,rock:0};
   G.tension=0.4; G.over=0; G.slack=0; G.rodA=-1.05;
   showToolsFor();
-  toast(s.can?"ん？なにか<br>かかった…":"かかった！<br><small>長押しで巻こう</small>");
+  toast(s.can?"ん？なにか<br>かかった…":"かかった！<br><small>ぐるぐる回して巻こう</small>");
 }
 function endFight(msg){
   toast(msg); sfx.sad(); G.fish=null; G.state="retrieve"; G.rodBend=0; showToolsFor();
@@ -560,6 +577,7 @@ function retrieve(){ G.state="retrieve"; }
 /* ================= 更新 ================= */
 function update(dt){
   T+=dt;
+  G.crankW=lerp(G.crankW,G.crankAcc/Math.max(dt,0.001),Math.min(1,dt*7)); G.crankAcc=0;
   // 背景
   for(const c of G.clouds){ c.x+=c.v*dt; if(c.x>1.25){ c.x=-0.25; c.y=rnd(0.08,0.55); } }
   if(TIMES[G.time].light>0.5 && Math.random()<dt*0.05 && G.birds.length<3) G.birds.push({x:-0.05,y:rnd(0.1,0.45),v:rnd(0.03,0.06),p:Math.random()*6});
@@ -590,14 +608,15 @@ function update(dt){
     G.rodA=lerp(G.rodA,-0.95,dt*4);
     if(G.rig==="sabiki"&&Math.random()<dt*20) G.comase.push({x:PX(h.x)+rnd(-3,3),y:PY(h.d),vx:rnd(-12,12),vy:rnd(-6,10),life:rnd(1.5,3.5)});
     if(h.d>=h.target-0.001){ G.state="wait"; G.waitT=0; }
-    if(G.rig==="lure" && G.holding && h.d>0.6){ G.state="wait"; G.waitT=0; }
+    if(G.rig==="lure" && reelRate()>0 && h.d>0.6){ G.state="wait"; G.waitT=0; }
   }
   if(st==="wait"){
     const h=G.hook; G.waitT+=dt;
     G.rodA=lerp(G.rodA,-0.95,dt*4);
     let moving=false;
     if(G.rig==="lure"){
-      if(G.holding){ h.x-=dt*2.6; h.d=Math.max(0.6,h.d-dt*1.7); moving=true; tickReel(dt,1); G.rodBend=lerp(G.rodBend,0.12,dt*6); }
+      const rr=reelRate();
+      if(rr>0){ h.x-=dt*2.6*rr; h.d=Math.max(0.6,h.d-dt*1.7*rr); moving=true; tickReel(dt,rr); G.rodBend=lerp(G.rodBend,0.12,dt*6); }
       else { const bd=bottomD(h.x)-0.25; if(h.d<bd){ h.d=Math.min(bd,h.d+dt*1.0); moving=true; } G.rodBend=lerp(G.rodBend,0,dt*6); }
       if(h.x<1.6){ G.hook=null; G.app=null; G.state="ready"; showToolsFor(); toast("回収した<br><small>もう一度投げてみよう</small>",1.4); return; }
     } else {
@@ -632,14 +651,14 @@ const HINTS={
   uki:()=>G.time==="yoru"?"夜のメバルは浅いタナ（1〜3m）":"タナを変えてみよう<br><small>チヌは深いタナにいるよ</small>",
   lure:()=>"巻く・止めるをくり返そう<br><small>朝・夕は青物（ツバス・サバ）のチャンス</small>"
 };
-function tickReel(dt,sp){ G.reelAng=(G.reelAng||0)+dt*sp*9; G.spoolAng=(G.spoolAng||0)+dt*sp*6; G.tickAcc+=dt*sp*14; if(G.tickAcc>1){ G.tickAcc=0; sfx.tick(); } }
+function tickReel(dt,sp){ if(G.crankW<1) G.reelAng=(G.reelAng||0)+dt*sp*9; G.spoolAng=(G.spoolAng||0)+dt*sp*6; G.tickAcc+=dt*sp*14; if(G.tickAcc>1){ G.tickAcc=0; sfx.tick(); } }
 function updApp(dt,moving){
   const a=G.app, h=G.hook; a.p+=dt*8; a.t+=dt;
   if(a.st==="swim"){
     const sp = G.rig==="lure"? 4 : 1.3;
     const dx=h.x-a.x, dd=h.d-a.d, l=Math.hypot(dx,dd);
     if(l<0.35){
-      if(G.rig==="lure"){ G.app=a; a.st="bite"; setHook(); toast("ガツン！<br><small>長押しで巻こう</small>"); return; }
+      if(G.rig==="lure"){ G.app=a; a.st="bite"; setHook(); toast("ガツン！<br><small>ぐるぐる回して巻こう</small>"); return; }
       a.st=a.n>0?"nibble":"bite"; a.t=0; if(a.st==="bite") startBite();
     } else { a.x+=dx/l*sp*dt; a.d+=dd/l*sp*dt; }
     if(G.rig==="lure" && !moving && a.t>2.5){ a.st="flee"; }
@@ -674,12 +693,13 @@ function updFight(dt){
   f.pull=lerp(f.pull,tgtPull,dt*6);
   const pull=f.pull/k.line;
   let tt;
-  if(G.holding){
-    tt=0.22+pull*0.95;
-    const gain=(1.7+f.x*0.1)*Math.max(0,1-pull*1.05);
+  const rr=reelRate();
+  if(rr>0){
+    tt=0.12+rr*0.1+pull*(0.6+0.35*Math.min(rr,1));
+    const gain=(1.7+f.x*0.1)*rr*Math.max(0,1-pull*1.05);
     const dist=Math.hypot(f.x,f.d)||1;
     f.x-=gain*dt*(f.x/dist)*1.1; f.d-=gain*dt*(f.d/dist)*0.8;
-    tickReel(dt,1+gain*0.4);
+    tickReel(dt,rr*(1+gain*0.3));
     f.st-=dt*0.045*(1+pull);
   } else {
     tt=0.07+pull*0.55;
@@ -698,7 +718,7 @@ function updFight(dt){
   // 判定
   if(G.tension>1){ G.over+=dt; if(G.over>0.32){ sfx.snap(); vib(200); endFight("糸が切れた！<br><small>強く引いたら指をはなそう</small>"); G.hook=null; G.state="ready"; return; } } else G.over=Math.max(0,G.over-dt);
   if(G.tension<0.16){ G.slack+=dt; if(G.slack>2.6*k.slack){ endFight("バレた…<br><small>魚が休んだら、すかさず巻こう</small>"); return; } } else G.slack=Math.max(0,G.slack-dt*2);
-  if(f.sp==="gashira" && f.x<12 && f.d>bottomD(f.x)-0.5 && !G.holding){ f.rock+=dt; if(f.rock>2.2){ endFight("岩に潜られた！<br><small>ガシラはかかったら一気に巻こう</small>"); return; } } else f.rock=Math.max(0,f.rock-dt*0.5);
+  if(f.sp==="gashira" && f.x<12 && f.d>bottomD(f.x)-0.5 && rr===0){ f.rock+=dt; if(f.rock>2.2){ endFight("岩に潜られた！<br><small>ガシラはかかったら一気に巻こう</small>"); return; } } else f.rock=Math.max(0,f.rock-dt*0.5);
   if(Math.hypot(f.x,f.d)<1.0){ G.state="land"; G.land={t:0,x0:PX(f.x),y0:PY(f.d),done:false}; G.tension=0; showToolsFor(); sfx.splash(true); addSplash(PX(f.x),seaY,1);
     if(!s.can) sfx.fanfare(); }
   updGauge();
@@ -896,7 +916,7 @@ function drawReel(c,ha,sa,L){
   c.fillStyle=dk("#9aa3ab"); c.beginPath(); c.arc(0,12,1.6,0,7); c.fill();
 }
 function drawBigReel(){
-  const on=G.scene==="play"&&(G.state==="fight"||G.state==="retrieve"||(G.state==="wait"&&G.rig==="lure"&&G.holding));
+  const on=G.scene==="play"&&(G.state==="fight"||G.state==="retrieve"||(G.state==="wait"&&G.rig==="lure"));
   G.bigReelA=lerp(G.bigReelA||0,on?1:0,0.15); if(G.bigReelA<0.02) return;
   const k=clamp(Math.min(W,H)/100,3.2,5.5), w=34*k, h=31*k, x=12, y=H-h-(W<600?118:96);
   ctx.save(); ctx.globalAlpha=G.bigReelA;
@@ -907,8 +927,9 @@ function drawBigReel(){
   const dragging=G.dragT&&T-G.dragT<0.2;
   ctx.save(); ctx.globalAlpha=G.bigReelA; ctx.textAlign="center"; ctx.font=`900 ${13*SC}px sans-serif`; ctx.lineWidth=4; ctx.strokeStyle="#06203a";
   const tx=x+w/2, ty=y+h-8;
-  const msg= dragging? "ジーッ！糸が出ている" : (G.holding? "巻いている" : "止めている");
-  ctx.fillStyle= dragging? "#ffd650" : G.holding? "#9fe0b4" : "#ffffff";
+  const rr=reelRate();
+  const msg= dragging? "ジーッ！糸が出ている" : rr>0? (G.crankW>1? "ぐるぐる巻いている" : "巻いている") : "ぐるぐる回して巻く";
+  ctx.fillStyle= dragging? "#ffd650" : rr>0? "#9fe0b4" : "#ffffff";
   ctx.strokeText(msg,tx,ty); ctx.fillText(msg,tx,ty); ctx.restore();
 }
 function drawOverlay(){
@@ -948,7 +969,7 @@ function updPrompt(){
     case "fly": case "sink": h= G.rig==="lure"&&G.state==="sink"? "しずめているよ…<small>長押しで巻きはじめる</small>" : "しずめているよ…"; break;
     case "wait": h= (G.app&&G.app.st==="bite"&&G.app.started)? "いまだ！タップ！" : rig.sig + (G.rig==="lure"?"":"<small>長押しで回収</small>"); break;
     case "retrieve": h="回収中…"; break;
-    case "fight": { const f=G.fish; if(!f) break; h = G.tension>0.82? "強く引いている！指をはなして耐えて" : (!G.holding && f.mode==="rest")? "いまだ、長押しで巻いて！" : "長押しで巻く／強く引いたら指をはなす"; h+=`<small>あと ${Math.max(0,Math.round(Math.hypot(f.x,f.d)))}m</small>`; break; }
+    case "fight": { const f=G.fish; if(!f) break; h = G.tension>0.82? "強く引いている！止めて耐えて" : (reelRate()===0 && f.mode==="rest")? "いまだ、ぐるぐる巻いて！" : "指でぐるぐる回して巻く／強く引いたら止める"; h+=`<small>あと ${Math.max(0,Math.round(Math.hypot(f.x,f.d)))}m</small>`; break; }
     case "land": h=""; break;
   }
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
@@ -983,8 +1004,8 @@ function buildRig(){
     b.onclick=()=>{ G.rig=k; buildRig(); }; box.appendChild(b); }
   const r=RIGS[G.rig];
   $("howBox").innerHTML = (r.cast?"① 長押しで力をためて、<b>はなして投げる</b><br>":"① タップで仕掛けを足元に落とす<br>")+
-    (G.rig==="lure"?"② <b>長押しで巻く</b>・はなすとしずむ。巻いている間に食いつく<br>":"② "+r.sig.replace("タップ！","<b>タップで合わせる</b>")+"<br>")+
-    "③ かかったら<b>長押しで巻く</b>。強く引いたら指をはなす";
+    (G.rig==="lure"?"② <b>指でぐるぐる回して巻く</b>・止めるとしずむ。巻いている間に食いつく<br>":"② "+r.sig.replace("タップ！","<b>タップで合わせる</b>")+"<br>")+
+    "③ かかったら<b>指で画面をぐるぐる回して巻く</b>。強く引いたら止める"+(G.diff==="easy"?"<br><small>（やさしい：長押しだけでも巻けます）</small>":"");
 }
 function open(id){ for(const s of document.querySelectorAll(".screen")) s.classList.toggle("on",s.id===id); }
 function closeAll(){ for(const s of document.querySelectorAll(".screen")) s.classList.remove("on"); }
