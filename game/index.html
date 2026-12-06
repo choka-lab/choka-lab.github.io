@@ -114,7 +114,7 @@ button{font:inherit;cursor:pointer}
   <div class="chips" id="cTide"></div>
   <div class="lbl2">むずかしさ</div>
   <div class="chips" id="cDiff"></div>
-  <div class="lbl2">ブルブル（巻くとき振動）</div>
+  <div class="lbl2">ブルブル（振動・画面のゆれ）</div>
   <div class="chips" id="cVib"></div>
   <button class="big" id="bStart">はじめる</button>
   <button class="mid" id="bDex">図鑑を見る</button>
@@ -483,6 +483,7 @@ function down(){
   if(G.scene!=="play") return;
   G.holding=true; G.downAt=T;
   const s=G.state, rig=RIGS[G.rig];
+  if(s==="fight"||s==="retrieve"||(s==="wait"&&G.rig==="lure"&&!(G.app&&G.app.st==="bite"))) vib(s==="fight"?25:12);
   if(s==="ready"){
     if(rig.cast){ G.state="charge"; G.power=0; G.powDir=1; }
     else dropSabiki();
@@ -574,7 +575,7 @@ function spawnApp(){
 }
 function setHook(){
   const a=G.app; if(!a) return;
-  G.state="fight"; G.app=null; sfx.hook(); vib(60);
+  G.state="fight"; G.app=null; sfx.hook(); vib(60); G.kick=7;
   const s=SP[a.sp]; const sr=s.max>s.min?(a.cm-s.min)/(s.max-s.min):0.3;
   let n=1; if(G.rig==="sabiki"&&(a.sp==="iwashi"||a.sp==="aji"||a.sp==="saba")){ const r=Math.random(); n= r<0.12?3: r<0.38?2:1; }
   G.fish={sp:a.sp,cm:a.cm,x:G.hook.x,d:G.hook.d,pw:s.power*(0.78+0.5*sr)*(1+(n-1)*0.25),st:1,mode:"rest",mt:rnd(0.4,1),pull:0,n,rock:0};
@@ -602,6 +603,14 @@ function update(dt){
   for(const b of G.bubbles){ b.y-=b.v*dt; b.x+=Math.sin(T*3+b.y*0.05)*0.3; } G.bubbles=G.bubbles.filter(b=>b.y>seaY+4);
   for(const c of G.comase){ c.x+=c.vx*dt; c.y+=c.vy*dt; c.vx*=0.98; c.life-=dt; } G.comase=G.comase.filter(c=>c.life>0);
   G.rodShake=Math.max(0,G.rodShake-dt*3);
+  G.kick=Math.max(0,(G.kick||0)-dt*22);
+  { let amp=0; const rr0=reelRate(), drg=G.dragT&&T-G.dragT<0.2;
+    if(G.scene==="play"&&G.state==="fight"){
+      if(drg){ amp=3.2; G.rodShake=Math.max(G.rodShake,0.7); }
+      else if(rr0>0){ amp=0.7+clamp(G.tension,0,1)*2; G.rodShake=Math.max(G.rodShake,0.12+0.4*clamp(G.tension,0,1)); }
+      else amp=clamp(G.tension,0,1)*0.9;
+    } else if(G.scene==="play"&&(G.state==="retrieve"||(G.state==="wait"&&G.rig==="lure"))&&rr0>0){ amp=0.5; G.rodShake=Math.max(G.rodShake,0.1); }
+    G.shake=lerp(G.shake||0,amp,Math.min(1,dt*10)); }
   if(G.msgT>0){ G.msgT-=dt; if(G.msgT<=0) $("toast").classList.remove("on"); }
 
   if(G.scene!=="play"){ G.rodA=lerp(G.rodA,-0.95,dt*3); return; }
@@ -1097,7 +1106,10 @@ function frame(now){
   if(G.state==="fight" && G.fish){ G._fishSnap={sp:G.fish.sp,cm:G.fish.cm,n:G.fish.n}; }
   update(dt);
   if(prevState==="fight" && G.state==="land"){ G.lastCatch=G._fishSnap; G.catchN+=G._fishSnap.n; updHud(); G.fish=null; }
-  draw(); updPrompt(); updGauge(); updTools();
+  const sh=SAVE.vib===false?0:(G.shake||0)+(G.kick||0);
+  if(sh>0.15){ ctx.save(); ctx.translate(W/2+sh*Math.sin(T*53)*SC,H/2+sh*0.7*Math.cos(T*61)*SC); { const z=1+2.2*sh*SC/Math.min(W,H)+0.004; ctx.scale(z,z); } ctx.translate(-W/2,-H/2); draw(); ctx.restore(); }
+  else draw();
+  updPrompt(); updGauge(); updTools();
   requestAnimationFrame(frame);
 }
 window.addEventListener("resize",layout);
