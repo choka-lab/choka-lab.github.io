@@ -632,7 +632,7 @@ const HINTS={
   uki:()=>G.time==="yoru"?"夜のメバルは浅いタナ（1〜3m）":"タナを変えてみよう<br><small>チヌは深いタナにいるよ</small>",
   lure:()=>"巻く・止めるをくり返そう<br><small>朝・夕は青物（ツバス・サバ）のチャンス</small>"
 };
-function tickReel(dt,sp){ G.tickAcc+=dt*sp*14; if(G.tickAcc>1){ G.tickAcc=0; sfx.tick(); } }
+function tickReel(dt,sp){ G.reelAng=(G.reelAng||0)+dt*sp*9; G.spoolAng=(G.spoolAng||0)+dt*sp*6; G.tickAcc+=dt*sp*14; if(G.tickAcc>1){ G.tickAcc=0; sfx.tick(); } }
 function updApp(dt,moving){
   const a=G.app, h=G.hook; a.p+=dt*8; a.t+=dt;
   if(a.st==="swim"){
@@ -683,7 +683,7 @@ function updFight(dt){
     f.st-=dt*0.045*(1+pull);
   } else {
     tt=0.07+pull*0.55;
-    if(pull>0.42){ f.x+=(pull-0.42)*2.2*dt; G.dragAcc+=dt*18; if(G.dragAcc>1){G.dragAcc=0;sfx.drag();} }
+    if(pull>0.42){ f.x+=(pull-0.42)*2.2*dt; G.dragT=T; G.spoolAng=(G.spoolAng||0)-dt*(pull-0.3)*30; G.dragAcc+=dt*18; if(G.dragAcc>1){G.dragAcc=0;sfx.drag();} }
   }
   f.st=Math.max(0,f.st-dt*(0.05+pull*0.05));
   // 魚の動き
@@ -828,7 +828,8 @@ function drawRodLine(){
   ctx.strokeStyle="#2b3a4a"; ctx.lineWidth=3.2*SC; ctx.beginPath(); ctx.moveTo(t.bx,t.by); ctx.quadraticCurveTo(t.cx,t.cy,t.tx,t.ty); ctx.stroke();
   ctx.strokeStyle="#e2283c"; ctx.lineWidth=1.8*SC; ctx.beginPath(); const mxp=lerp(t.cx,t.tx,0.7), myp=lerp(t.cy,t.ty,0.7); ctx.moveTo(mxp,myp); ctx.lineTo(t.tx,t.ty); ctx.stroke();
   // リール
-  ctx.fillStyle="#9aa3ab"; ctx.beginPath(); ctx.arc(t.bx+Math.cos(G.rodA)*10*SC+4*SC,t.by+Math.sin(G.rodA)*10*SC+6*SC,5*SC,0,7); ctx.fill();
+  ctx.save(); ctx.translate(t.bx+Math.cos(G.rodA)*6*SC,t.by+Math.sin(G.rodA)*6*SC); ctx.rotate(G.rodA); ctx.scale(SC*0.95,SC*0.95);
+  drawReel(ctx,G.reelAng||0,G.spoolAng||0,TIMES[G.time].light); ctx.restore();
   // 糸
   let end=null, sag=0;
   if(G.state==="fly"){ const f=G.fly; const p=f.t/f.dur; const x1=PX(f.xm); const x=lerp(f.x0,x1,p); const y=lerp(f.y0,seaY,p)-Math.sin(p*Math.PI)*f.h; end={x,y}; sag=10; drawRigAir(x,y); }
@@ -868,7 +869,50 @@ function drawRigUnder(){
     ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,9*SC,3*SC,0,0,7); ctx.fill(); ctx.restore();
   }
 }
+// スピニングリール（竿の下側に付く向き。x=竿先の方向、y=竿の下）
+function drawReel(c,ha,sa,L){
+  const dk=v=>mix(v,"#06090c",(1-(L??1))*0.5);
+  c.lineCap="round"; c.lineJoin="round";
+  // 脚
+  c.fillStyle=dk("#3b4249"); c.fillRect(-4,-0.5,8,2); c.fillRect(-1.4,0,2.8,7);
+  // 本体
+  let g=c.createLinearGradient(0,6,0,18); g.addColorStop(0,dk("#6c7781")); g.addColorStop(1,dk("#262b31"));
+  c.fillStyle=g; c.beginPath(); c.ellipse(0,12,6.5,5.8,0,0,7); c.fill();
+  // スプール（糸が巻いてある所）
+  g=c.createLinearGradient(0,7,0,17); g.addColorStop(0,dk("#d9dee3")); g.addColorStop(0.5,dk("#ffffff")); g.addColorStop(1,dk("#8a939c"));
+  c.fillStyle=g; c.fillRect(5,7.2,8.5,9.6);
+  c.fillStyle=dk("#9fe0b4"); c.fillRect(6.4,8.6,5.6,6.8);
+  c.save(); c.beginPath(); c.rect(6.4,8.6,5.6,6.8); c.clip(); c.strokeStyle=dk("#287846"); c.globalAlpha*=0.5; c.lineWidth=0.7;
+  const off=((sa*3)%2+2)%2; for(let y=8.6-2+off;y<16;y+=2){ c.beginPath(); c.moveTo(6.4,y); c.lineTo(12,y+1.2); c.stroke(); } c.restore();
+  c.fillStyle=dk("#c3cad1"); c.fillRect(13.2,6.6,1.6,10.8);
+  // ベール
+  c.strokeStyle=dk("#e8edf1"); c.lineWidth=0.9; c.beginPath(); c.moveTo(11,6.6); c.quadraticCurveTo(18.5,12,11,17.4); c.stroke();
+  // ドラグノブ
+  c.fillStyle=dk("#e2283c"); c.beginPath(); c.arc(15.6,12,1.7,0,7); c.fill();
+  // ハンドル
+  const hx=Math.cos(ha)*8.5, hy=Math.sin(ha)*8.5;
+  c.strokeStyle=dk("#1d2227"); c.lineWidth=1.8; c.beginPath(); c.moveTo(0,12); c.lineTo(hx,12+hy); c.stroke();
+  c.fillStyle=dk("#ffd650"); c.strokeStyle=dk("#0b2a45"); c.lineWidth=0.7; c.beginPath(); c.ellipse(hx,12+hy,2.6,1.9,ha,0,7); c.fill(); c.stroke();
+  c.fillStyle=dk("#9aa3ab"); c.beginPath(); c.arc(0,12,1.6,0,7); c.fill();
+}
+function drawBigReel(){
+  const on=G.scene==="play"&&(G.state==="fight"||G.state==="retrieve"||(G.state==="wait"&&G.rig==="lure"&&G.holding));
+  G.bigReelA=lerp(G.bigReelA||0,on?1:0,0.15); if(G.bigReelA<0.02) return;
+  const k=clamp(Math.min(W,H)/100,3.2,5.5), w=34*k, h=31*k, x=12, y=H-h-(W<600?118:96);
+  ctx.save(); ctx.globalAlpha=G.bigReelA;
+  ctx.fillStyle="rgba(6,20,36,.6)"; roundRect(x,y,w,h,12); ctx.fill();
+  ctx.translate(x+(w-29*k)/2+11.5*k,y+3.5*k); ctx.scale(k,k);
+  ctx.strokeStyle="#2b3a4a"; ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(-12,-1.6); ctx.lineTo(19,-1.6); ctx.stroke();
+  drawReel(ctx,G.reelAng||0,G.spoolAng||0,1); ctx.restore();
+  const dragging=G.dragT&&T-G.dragT<0.2;
+  ctx.save(); ctx.globalAlpha=G.bigReelA; ctx.textAlign="center"; ctx.font=`900 ${13*SC}px sans-serif`; ctx.lineWidth=4; ctx.strokeStyle="#06203a";
+  const tx=x+w/2, ty=y+h-8;
+  const msg= dragging? "ジーッ！糸が出ている" : (G.holding? "巻いている" : "止めている");
+  ctx.fillStyle= dragging? "#ffd650" : G.holding? "#9fe0b4" : "#ffffff";
+  ctx.strokeText(msg,tx,ty); ctx.fillText(msg,tx,ty); ctx.restore();
+}
 function drawOverlay(){
+  drawBigReel();
   const t=rodTip();
   if(G.state==="charge"){
     const cx=standX+hA*0.1, cy=wallTop-hA*1.35, r=hA*0.42;
