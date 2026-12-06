@@ -114,6 +114,8 @@ button{font:inherit;cursor:pointer}
   <div class="chips" id="cTide"></div>
   <div class="lbl2">むずかしさ</div>
   <div class="chips" id="cDiff"></div>
+  <div class="lbl2">ブルブル（巻くとき振動）</div>
+  <div class="chips" id="cVib"></div>
   <button class="big" id="bStart">はじめる</button>
   <button class="mid" id="bDex">図鑑を見る</button>
   <a class="lnk" href="../yohou.html">本物の「堤防予報」で今日の潮を見る ›</a>
@@ -292,7 +294,10 @@ const sfx={
   pop(){ tone(700,0.08,0.1,"sine",0,1200); },
   nib(){ tone(240,0.06,0.08,"sine",0,180); }
 };
-function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+// 振動：Android は navigator.vibrate、iPhone（iOS 18 以降）はスイッチの手ごたえで代わりにする
+const canVib=!!navigator.vibrate; let hapLbl=null;
+function iosTap(){ if(!hapLbl){ hapLbl=document.createElement("label"); hapLbl.setAttribute("aria-hidden","true"); hapLbl.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none"; const i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); i.tabIndex=-1; hapLbl.appendChild(i); document.body.appendChild(hapLbl); } hapLbl.click(); }
+function vib(p){ if(SAVE.vib===false) return; try{ if(canVib) navigator.vibrate(p); else iosTap(); }catch(e){} }
 
 /* ================= 画面の寸法 ================= */
 const cv=$("cv"), ctx=cv.getContext("2d");
@@ -504,9 +509,14 @@ window.addEventListener("pointermove",e=>{
   if(!crankP){ crankP=p; return; }
   const dx=p.x-crankP.x, dy=p.y-crankP.y; if(Math.hypot(dx,dy)<3) return;
   const h=Math.atan2(dy,dx);
-  if(crankH!==null){ let d=h-crankH; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; if(Math.abs(d)<1.6){ G.crankAcc+=Math.abs(d); G.reelAng=(G.reelAng||0)+Math.abs(d); } }
+  if(crankH!==null){ let d=h-crankH; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI; if(Math.abs(d)<1.6){ G.crankAcc+=Math.abs(d); G.reelAng=(G.reelAng||0)+Math.abs(d); reelVib(Math.abs(d)); } }
   crankH=h; crankP=p;
 },{passive:true});
+// 巻いている間のブルブル：指が約1/4回転するごとに1回。魚とやり取り中は糸が張るほど強く
+let vibAng=0;
+function reelVib(a){ const st=G.state; if(!(st==="fight"||st==="retrieve"||(st==="wait"&&G.rig==="lure"))) return;
+  vibAng+=a; if(vibAng<Math.PI*0.5) return; vibAng=0;
+  vib(st==="fight"? 10+Math.round(clamp(G.tension,0,1)*30) : 7); }
 // 巻く速さ（0〜1.6）。ぐるぐるの速さで決まる。やさしいは長押しだけでも巻ける
 function reelRate(){
   if(!G.holding) return 0;
@@ -654,7 +664,7 @@ const HINTS={
   uki:()=>G.time==="yoru"?"夜のメバルは浅いタナ（1〜3m）":"タナを変えてみよう<br><small>チヌは深いタナにいるよ</small>",
   lure:()=>"巻く・止めるをくり返そう<br><small>朝・夕は青物（ツバス・サバ）のチャンス</small>"
 };
-function tickReel(dt,sp){ if(G.crankW<1) G.reelAng=(G.reelAng||0)+dt*sp*9; G.spoolAng=(G.spoolAng||0)+dt*sp*6; G.tickAcc+=dt*sp*14; if(G.tickAcc>1){ G.tickAcc=0; sfx.tick(); } }
+function tickReel(dt,sp){ if(G.crankW<1) G.reelAng=(G.reelAng||0)+dt*sp*9; G.spoolAng=(G.spoolAng||0)+dt*sp*6; G.tickAcc+=dt*sp*14; if(G.tickAcc>1){ G.tickAcc=0; sfx.tick(); if(G.crankW<1 && (G.tickN=(G.tickN||0)+1)%2===0) vib(G.state==="fight"?14:7); } }
 function updApp(dt,moving){
   const a=G.app, h=G.hook; a.p+=dt*8; a.t+=dt;
   if(a.st==="swim"){
@@ -706,7 +716,7 @@ function updFight(dt){
     f.st-=dt*0.045*(1+pull);
   } else {
     tt=0.07+pull*0.55;
-    if(pull>0.42){ f.x+=(pull-0.42)*2.2*dt; G.dragT=T; G.spoolAng=(G.spoolAng||0)-dt*(pull-0.3)*30; G.dragAcc+=dt*18; if(G.dragAcc>1){G.dragAcc=0;sfx.drag();} }
+    if(pull>0.42){ f.x+=(pull-0.42)*2.2*dt; G.dragT=T; G.spoolAng=(G.spoolAng||0)-dt*(pull-0.3)*30; G.dragAcc+=dt*18; if(G.dragAcc>1){G.dragAcc=0;sfx.drag();} G.dragVib=(G.dragVib||0)+dt; if(G.dragVib>0.2){ G.dragVib=0; vib(45); } }
   }
   f.st=Math.max(0,f.st-dt*(0.05+pull*0.05));
   // 魚の動き
@@ -998,6 +1008,7 @@ function buildTitle(){
   chips($("cTime"),TIME_ORDER,G.time,k=>TIMES[k].ic+" "+TIMES[k].name,k=>{G.time=k; G.amb=[]; for(let i=0;i<3;i++) spawnAmb(true);});
   chips($("cTide"),TIDE_ORDER,G.tide,k=>k,k=>{G.tide=k;});
   chips($("cDiff"),["easy","normal"],G.diff,k=>k==="easy"?"やさしい（親子で）":"ふつう",k=>{G.diff=k;});
+  chips($("cVib"),["on","off"],SAVE.vib===false?"off":"on",k=>k==="on"?"あり":"なし",k=>{SAVE.vib=(k==="on"); save(); if(SAVE.vib) vib(30);});
   $("tideToday").textContent=`　今日は${todayTide()}`;
 }
 function buildRig(){
