@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<nav class="topbar"><a class="tlogo" href="./"><img src="img/home/logo.jpg" alt="">釣果ラボ</a><div class="tnav"><a href="kyou.html">今日</a><a href="yohou.html">予報</a><a href="post.html" aria-current="page">画像</a><a href="log.html">ノート</a></div></nav>
+<nav class="topbar"><a class="tlogo" href="./"><img src="img/home/logo_kids.png" alt="">釣果ラボ</a><div class="tnav"><a href="kyou.html">今日</a><a href="yohou.html">予報</a><a href="post.html" aria-current="page">画像</a><a href="log.html">ノート</a></div></nav>
 <header class="ph ph-post">
-  <div class="brand"><img src="img/home/logo.jpg" alt="" width="52" height="52"><div><h1>今週末の予報を画像で</h1>
+  <div class="brand"><img src="img/home/logo_kids.png" alt="" width="52" height="52"><div><h1>今週末の予報を画像で</h1>
   <p>釣り場と狙いを選ぶと、今週末の予報を1枚の画像にします。保存やシェアもできます　<a href="yohou.html">← 堤防予報へ</a></p></div></div>
 </header>
 <main>
@@ -75,7 +75,7 @@ const COL={s:"#0f9a66",a:"#2f7fd0",b:"#d69a00",c:"#d6303f"};
 const FONT='"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
 // 画像の部品（写真・ロゴ・魚）を先に読み込む
 function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
-const ART=Promise.all([loadImg("img/home/hero2.jpg"),loadImg("img/home/logo.jpg"),loadImg("img/home/aji_sprite.png")])
+const ART=Promise.all([loadImg("img/home/hero2.jpg"),loadImg("img/home/logo_kids.png"),loadImg("img/home/aji_sprite.png")])
   .then(([photo,logo,fish])=>({photo,logo,fish}));
 
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }

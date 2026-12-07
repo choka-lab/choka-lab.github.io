@@ -335,9 +335,9 @@ def page(date, rows, season_txt, canonical, archive=False):
 <style>{STYLE}</style>
 </head>
 <body>
-<nav class="topbar"><a class="tlogo" href="{up}"><img src="{up}img/home/logo.jpg" alt="">釣果ラボ</a><div class="tnav"><a href="{up}kyou.html"{' aria-current="page"' if not archive else ''}>今日</a><a href="{up}yohou.html">予報</a><a href="{up}post.html">画像</a><a href="{up}log.html">ノート</a></div></nav>
+<nav class="topbar"><a class="tlogo" href="{up}"><img src="{up}img/home/logo_kids.png" alt="">釣果ラボ</a><div class="tnav"><a href="{up}kyou.html"{' aria-current="page"' if not archive else ''}>今日</a><a href="{up}yohou.html">予報</a><a href="{up}post.html">画像</a><a href="{up}log.html">ノート</a></div></nav>
 <header class="ph ph-yohou">
-  <div class="brand"><img src="{up}img/home/logo.jpg" alt="" width="52" height="52"><div><h1>今日の堤防情報</h1>
+  <div class="brand"><img src="{up}img/home/logo_kids.png" alt="" width="52" height="52"><div><h1>今日の堤防情報</h1>
   <p>{e(date_jp(date))}　毎朝更新（{now.hour}:{now.minute:02d} 更新）　<a href="{up}">← ホーム</a></p></div></div>
 </header>
 <main>
@@ -395,8 +395,8 @@ def main():
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>これまでの堤防情報｜釣果ラボ</title><link rel="canonical" href="{base}daily/">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css?v=2"><style>{STYLE}</style></head>
-<body><nav class="topbar"><a class="tlogo" href="../"><img src="../img/home/logo.jpg" alt="">釣果ラボ</a><div class="tnav"><a href="../kyou.html">今日</a><a href="../yohou.html">予報</a><a href="../post.html">画像</a><a href="../log.html">ノート</a></div></nav>
-<header class="ph ph-yohou"><div class="brand"><img src="../img/home/logo.jpg" alt="" width="52" height="52"><div><h1>これまでの堤防情報</h1><p>毎朝の判定の記録　<a href="../kyou.html">← 今日の分</a></p></div></div></header>
+<body><nav class="topbar"><a class="tlogo" href="../"><img src="../img/home/logo_kids.png" alt="">釣果ラボ</a><div class="tnav"><a href="../kyou.html">今日</a><a href="../yohou.html">予報</a><a href="../post.html">画像</a><a href="../log.html">ノート</a></div></nav>
+<header class="ph ph-yohou"><div class="brand"><img src="../img/home/logo_kids.png" alt="" width="52" height="52"><div><h1>これまでの堤防情報</h1><p>毎朝の判定の記録　<a href="../kyou.html">← 今日の分</a></p></div></div></header>
 <main><div class="dold">{lst}</div></main>
 <footer><p>気象・海況データ：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）</p></footer>
 </body></html>
