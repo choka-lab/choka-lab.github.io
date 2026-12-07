@@ -218,7 +218,10 @@ const RIGS = {
 };
 const RIG_ORDER = ["sabiki","nage","uki","lure"];
 // 釣果ラボの楽天ROOMの中を、仕掛けの言葉で探すページ
-function roomURL(rig){ return "https://room.rakuten.co.jp/search/item?keyword="+encodeURIComponent(RIGS[rig].room)+"&user_id=1000005584920161&user_name="+encodeURIComponent("釣果ラボ"); }
+// 楽天ROOMの「一式」コレクション（2026-12-07 作成）
+const ROOM_COLL={サビキ:"1800012930233289", ちょい投げ:"1800012969017233", ウキ:"1800012969028391", ジグ:"1800012929395168"};
+function roomURL(rig){ const id=ROOM_COLL[RIGS[rig].room]; return id ? "https://room.rakuten.co.jp/room_ea357ff9d4/"+id
+  : "https://room.rakuten.co.jp/search/item?keyword="+encodeURIComponent(RIGS[rig].room)+"&user_id=1000005584920161&user_name="+encodeURIComponent("釣果ラボ"); }
 
 const TIMES = {
   asa:{name:"朝まずめ",ic:"🌅",sky:["#3f5f92","#e9a07a","#ffd8a6"],sea:["#2b6f9c","#0f3a5e","#061b2e"],sun:[0.84,0.62,"#ffd98a",1],light:0.85},
@@ -1029,7 +1032,7 @@ function buildRig(){
   $("howBox").innerHTML = (r.cast?"① 長押しで力をためて、<b>はなして投げる</b><br>":"① タップで仕掛けを足元に落とす<br>")+
     (G.rig==="lure"?"② <b>指でぐるぐる回して巻く</b>・止めるとしずむ。巻いている間に食いつく<br>":"② "+r.sig.replace("タップ！","<b>タップで合わせる</b>")+"<br>")+
     "③ かかったら<b>指で画面をぐるぐる回して巻く</b>。強く引いたら止める"+(G.diff==="easy"?"<br><small>（やさしい：長押しだけでも巻けます）</small>":"");
-  $("rigRoom").href=roomURL(G.rig); $("rigRoom").textContent=`${r.name}の竿と道具をそろえる（楽天ROOM・PR）›`;
+  $("rigRoom").href=roomURL(G.rig); $("rigRoom").textContent=`${r.name}の一式をそろえる（楽天ROOM・PR）›`;
 }
 function open(id){ for(const s of document.querySelectorAll(".screen")) s.classList.toggle("on",s.id===id); }
 function closeAll(){ for(const s of document.querySelectorAll(".screen")) s.classList.remove("on"); }
@@ -1040,7 +1043,7 @@ function startPlay(){
 
 /* 結果 */
 function showResult(){
-  $("resRoom").href=roomURL(G.rig); $("resRoom").textContent=`${RIGS[G.rig].name}の竿と道具をそろえる（楽天ROOM・PR）›`;
+  $("resRoom").href=roomURL(G.rig); $("resRoom").textContent=`${RIGS[G.rig].name}の一式をそろえる（楽天ROOM・PR）›`;
   const f=G.lastCatch, s=SP[f.sp]; G.scene="result";
   const prev=SAVE.dex[f.sp]; const isNew=!prev; const best=!s.can && prev && f.cm>prev.best;
   SAVE.dex[f.sp]={count:(prev?prev.count:0)+f.n, best:Math.max(prev?prev.best:0,f.cm)}; SAVE.total=(SAVE.total||0)+f.n; save();
