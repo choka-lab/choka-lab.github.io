@@ -3,128 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>釣果ラボ｜堤防釣りを、潮と天気と1分動画で</title>
-<meta name="description" content="週末の堤防でアジ・サバ・ガシラ・ツバスを釣っています。行ける日に釣るための堤防予報、釣果ノート、1分でわかる釣り動画をまとめています。">
-<meta property="og:title" content="釣果ラボ｜堤防釣りを、潮と天気と1分動画で">
-<meta property="og:description" content="行ける日に、ちゃんと釣る。堤防予報・釣果ノート・1分動画。">
+<title>釣果ラボ｜こどもと学ぶ釣りの教室</title>
+<meta name="description" content="親子ではじめる堤防釣り。釣り方は1分の動画で、練習はスマホの釣りゲームで、行く日は堤防予報で。アジ・サバ・ガシラ・ツバスを親子で釣ろう。">
+<meta property="og:title" content="釣果ラボ｜こどもと学ぶ釣りの教室">
+<meta property="og:description" content="見て・学んで・釣りがもっと好きになる！1分動画・釣りゲーム・堤防予報。">
 <meta property="og:image" content="https://choka-lab.github.io/img/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f1ea; --card:#ffffff; --ink:#14212b; --sub:#5a6b78; --line:#e2ddd2;
-  --navy:#0b2a45; --sea:#0b5c8c; --yel:#ffd650; --red:#e2283c; --topbg:rgba(255,255,255,.94);
+  --bg:#eaf7ff; --card:#ffffff; --ink:#173048; --sub:#4f6a80; --line:#cfe8f8;
+  --navy:#0b3a66; --sea:#1286d6; --yel:#ffd23f; --pink:#ff6f9c; --red:#e2283c;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bg:#0e161d; --card:#16212b; --ink:#e6edf2; --sub:#9db0bf; --line:#2a3a48; --sea:#5cb3e6; --topbg:rgba(14,22,29,.94); }
-}
-:root[data-theme="dark"]{ --bg:#0e161d; --card:#16212b; --ink:#e6edf2; --sub:#9db0bf; --line:#2a3a48; --sea:#5cb3e6; --topbg:rgba(14,22,29,.94); }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.7}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.75}
 a{color:inherit}
 img{max-width:100%;display:block}
 
 /* 上の帯 */
-.top{position:sticky;top:0;z-index:10;background:var(--topbg);backdrop-filter:blur(8px);border-bottom:3px solid var(--navy)}
-.top .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:.12em;color:var(--ink)}
-.logo img{width:36px;height:36px;border-radius:9px}
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:4px solid var(--yel);box-shadow:0 2px 10px rgba(18,134,214,.12)}
+.top .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:.08em;color:var(--navy)}
+.logo img{width:42px;height:42px}
 .nav{display:flex;gap:2px}
-.nav a{text-decoration:none;font-size:14px;font-weight:700;padding:6px 9px;border-radius:8px;color:var(--sub)}
-.nav a:hover{background:rgba(11,92,140,.1);color:var(--sea)}
-@media (max-width:560px){.nav a.opt{display:none}.logo{font-size:19px}}
+.nav a{text-decoration:none;font-size:14px;font-weight:900;padding:6px 10px;border-radius:999px;color:var(--sea)}
+.nav a:hover{background:#e3f3ff}
+@media (max-width:560px){.nav a.opt{display:none}.logo{font-size:19px}.logo img{width:36px;height:36px}}
 
-/* 大きな写真 */
-.hero{position:relative;min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:space-between;
-  background:#1a2433 url(img/home/hero.jpg) 18% 60%/cover no-repeat;color:#fff;overflow:hidden}
-.hero .slide{position:absolute;inset:0;background:url(img/home/hero2.jpg) center 70%/cover no-repeat;opacity:0;animation:fade 16s ease-in-out infinite}
-@keyframes fade{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.hero .slide{animation:none}}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,20,36,.55) 0%,rgba(8,20,36,.15) 45%,rgba(8,20,36,.25) 70%,rgba(8,20,36,.92) 100%)}
-.hero .copy,.hero .polas{z-index:2}
-.hero .copy{position:relative;text-align:center;padding:48px 16px 0;max-width:820px;margin:0 auto}
-.pill{display:inline-block;font-size:14px;font-weight:700;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}
-.hero h1{font-size:clamp(32px,8vw,56px);line-height:1.35;margin:18px 0 10px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+/* いちばん上 */
+.hero{background:linear-gradient(180deg,#5cc4f5 0%,#2a9fe8 70%,#1286d6 100%);color:#fff;position:relative;overflow:hidden}
+.hero .pic{max-width:1100px;margin:0 auto}
+.hero .pic img{width:100%;aspect-ratio:1376/560;object-fit:cover}
+.hero .copy{position:relative;text-align:center;padding:14px 16px 64px;max-width:820px;margin:0 auto}
+.hero h1{font-size:clamp(26px,6.4vw,44px);line-height:1.4;margin:6px 0 8px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 rgba(11,58,102,.35)}
 .hero h1 em{font-style:normal;color:var(--yel)}
-.hero p.lead{font-size:clamp(14px,3.6vw,17px);margin:0 auto;max-width:620px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.hero .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.b{display:inline-block;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:999px;font-size:15px}
-.b.main{background:var(--yel);color:#14212b}
-.b.ghost{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.7);color:#fff}
-.polas{position:relative;display:flex;justify-content:center;gap:clamp(8px,2.4vw,22px);padding:28px 12px 34px}
-.pola{margin:0;background:#fff;padding:6px 6px 8px;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.45);width:min(30vw,250px);position:relative}
-.pola img{aspect-ratio:4/3;object-fit:cover;border-radius:3px;width:100%}
-.pola:nth-child(1){transform:rotate(-4deg) translateY(6px)}
-.pola:nth-child(2){transform:rotate(2deg)}
-.pola:nth-child(3){transform:rotate(-1.5deg) translateY(4px)}
-.pola span{position:absolute;left:12px;top:12px;background:rgba(11,42,69,.88);color:#fff;font-size:clamp(11px,2.8vw,14px);font-weight:800;padding:1px 9px;border-radius:6px}
+.hero p.lead{font-size:clamp(14px,3.8vw,17px);font-weight:700;margin:0 auto;max-width:620px}
+.hero .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.b{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:900;padding:13px 22px;border-radius:999px;font-size:16px;transition:transform .12s}
+.b:active{transform:translateY(3px)}
+.b.main{background:var(--yel);color:#173048;box-shadow:0 5px 0 #d9a400}
+.b.sub{background:#fff;color:var(--sea);box-shadow:0 5px 0 #a9d8f5}
+.b.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #d94c79}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px;display:block}
 
 /* 本文 */
-main{max-width:1040px;margin:0 auto;padding:10px 16px 40px}
-section{margin-top:46px}
-h2{font-size:clamp(22px,5vw,28px);margin:0 0 4px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:8px;height:1.1em;border-radius:4px;background:var(--red)}
-.sec-sub{color:var(--sub);margin:0 0 16px;font-size:14px}
+main{max-width:1040px;margin:0 auto;padding:6px 16px 40px}
+section{margin-top:44px}
+h2{font-size:clamp(22px,5.4vw,28px);margin:0 0 4px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:10px;color:var(--navy)}
+h2::before{content:"🐟";flex:none;width:34px;height:34px;border-radius:50%;background:var(--yel);display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 #d9a400}
+.sec-sub{color:var(--sub);margin:0 0 14px;font-size:14px;font-weight:700}
+/* キャラの吹き出し */
+.say{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.say img{width:58px;height:58px;flex:none;border:3px solid #fff;border-radius:50%;box-shadow:0 3px 8px rgba(18,134,214,.25)}
+.say p{margin:0;background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 14px;font-weight:900;position:relative;font-size:15px}
+.say p::before{content:"";position:absolute;left:-11px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--line);border-left:0}
+.say.girl{flex-direction:row-reverse}
+.say.girl p::before{left:auto;right:-11px;border:8px solid transparent;border-left-color:var(--line);border-right:0}
+
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;display:block;transition:transform .15s,box-shadow .15s}
-a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,42,69,.12)}
-.card .ic{font-size:30px;line-height:1}
-.card h3{margin:8px 0 4px;font-size:18px}
-.card p{margin:0;color:var(--sub);font-size:14px}
-.card .go{margin-top:10px;font-weight:800;color:var(--sea);font-size:14px}
-.card .pr{font-size:11px;margin-top:6px}
-.catch{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-.catch figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;text-decoration:none;display:block;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(18,134,214,.16)}
+.card .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#e3f3ff}
+.card h3{margin:8px 0 4px;font-size:19px;font-weight:900;color:var(--navy)}
+.card p{margin:0;color:var(--sub);font-size:14px;font-weight:500}
+.card .go{margin-top:10px;font-weight:900;color:var(--sea);font-size:15px}
+
+/* ゲーム */
+.game{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:center;background:linear-gradient(135deg,#fff7d6,#ffe9c2);border:4px solid var(--yel);border-radius:28px;padding:20px;text-decoration:none;position:relative;overflow:hidden}
+.game .shots{display:flex;gap:10px;justify-content:center}
+.game .shots img{width:46%;max-width:190px;border-radius:18px;border:4px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.game .shots img:nth-child(1){transform:rotate(-4deg)}
+.game .shots img:nth-child(2){transform:rotate(3deg) translateY(10px)}
+.game .new{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:2px 12px;border-radius:999px}
+.game h3{font-size:clamp(22px,5vw,30px);margin:8px 0 6px;font-weight:900;color:var(--navy);line-height:1.3}
+.game ul{margin:0 0 14px;padding-left:1.2em;font-weight:700;color:#5a4a1a}
+.game ul li{margin:2px 0}
+.game .note{margin:10px 0 0;font-size:13px;color:#7a6a3a;font-weight:700}
+@media (max-width:640px){.game{grid-template-columns:1fr}.game .txt{text-align:center}.game ul{text-align:left;display:inline-block}}
+
+.catch{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.catch figure{margin:0;background:var(--card);border:3px solid var(--line);border-radius:20px;overflow:hidden}
 .catch img{aspect-ratio:1/1;object-fit:cover;width:100%}
-.catch figcaption{padding:8px 12px;font-weight:800}
+.catch figcaption{padding:8px 12px;font-weight:900;color:var(--navy)}
 .catch figcaption small{display:block;font-weight:500;color:var(--sub);font-size:12px}
 .vids{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.vid{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;text-decoration:none}
-.vid i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px}
-.about{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.about img{width:110px;height:110px;border-radius:50%;object-fit:cover}
-@media (max-width:520px){.about{grid-template-columns:1fr;text-align:center}.about img{margin:0 auto}.sns{justify-content:center}}
+.vid{display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:900;text-decoration:none;color:var(--navy)}
+.vid i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 3px 0 #a3121f}
+.band{margin:44px 0 0;border-radius:26px;padding:26px 18px;text-align:center;color:#fff;font-weight:900}
+.band p{margin:0;font-size:clamp(19px,5vw,27px);letter-spacing:.04em;line-height:1.5}
+.band small{display:block;font-size:14px;font-weight:700;opacity:.95}
+.band.safe{background:linear-gradient(135deg,#ff9a3c,#ff6f9c)}
+.band.blue{background:linear-gradient(135deg,#3fb3f0,#1286d6)}
+.band .em{font-size:44px;line-height:1;display:block;margin-bottom:6px}
+.pr{font-size:12px;color:var(--sub);margin:10px 0 0}
+.about{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px}
+.about .kids{display:flex}
+.about .kids img{width:68px;height:68px;border:3px solid #fff;border-radius:50%;box-shadow:0 3px 8px rgba(18,134,214,.25)}
+.about .kids img+img{margin-left:-12px}
+@media (max-width:520px){.about{grid-template-columns:1fr;text-align:center}.about .kids{justify-content:center}.sns{justify-content:center}}
 .sns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.sns a{text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;background:var(--navy);color:#fff;font-size:14px}
-.band{margin:46px -16px 0;min-height:260px;display:grid;place-items:center;text-align:center;color:#fff;position:relative;background-size:cover;background-repeat:no-repeat}
-@media (min-width:1072px){.band{border-radius:18px;margin-left:0;margin-right:0}}
-.band::before{content:"";position:absolute;inset:0;background:rgba(8,20,36,.35);border-radius:inherit}
-.band p{position:relative;margin:0;padding:0 16px;font-size:clamp(20px,5.4vw,30px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 12px rgba(0,0,0,.55);line-height:1.5}
-.band small{display:block;font-size:13px;font-weight:600;letter-spacing:0;opacity:.95}
-#today h2 .upd{font-size:13px;font-weight:700;color:#fff;background:var(--red,#e2283a);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.sns a{text-decoration:none;font-weight:900;padding:8px 16px;border-radius:999px;background:var(--sea);color:#fff;font-size:14px;box-shadow:0 3px 0 #0b5c9c}
+#today h2 .upd{font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
 .today{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.today li{background:#fff;color:#1b2733;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(11,42,69,.08)}
+.today li{background:#fff;color:#1b2733;border:3px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .today .m{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#ffd84f;color:#0b2a45}
 .today .m.g-s{background:#e2283a;color:#fff}
 .today small{color:#5b6b7a;width:100%;padding-left:44px;margin-top:-6px}
-#today .more{display:inline-block;margin-top:12px;font-weight:700}
-footer{background:var(--navy);color:#c9d6e2;text-align:center;font-size:12px;padding:22px 16px;margin-top:40px}
+@media (max-width:560px){#today h2{flex-wrap:wrap}#today h2 .upd{margin-left:44px}.hero .btns .b{min-width:250px;justify-content:center}}
+#today .more{display:inline-block;margin-top:12px;font-weight:900;color:var(--sea)}
+footer{background:var(--navy);color:#cfe3f3;text-align:center;font-size:12px;padding:22px 16px;margin-top:40px}
 footer a{color:#fff}
 </style>
 </head>
 <body>
 <div class="top"><div class="in">
   <a class="logo" href="./"><img src="img/home/logo_kids.png" alt="">釣果ラボ</a>
-  <nav class="nav"><a href="kyou.html">今日</a><a href="yohou.html">堤防予報</a><a class="opt" href="#videos">動画</a><a class="opt" href="#gear">道具</a><a href="#about">自己紹介</a></nav>
+  <nav class="nav"><a href="#game">ゲーム</a><a class="opt" href="#videos">動画</a><a href="yohou.html">堤防予報</a><a class="opt" href="#gear">道具</a></nav>
 </div></div>
 
 <div class="hero">
-  <div class="slide" aria-hidden="true"></div>
+  <div class="pic"><img src="img/home/hero_kids.jpg" alt="釣果ラボ　こどもと学ぶ釣りの教室（竿を持つ男の子と、魚を持つ女の子）"></div>
   <div class="copy">
-    <span class="pill">堤防釣りの情報サイト</span>
-    <h1>行ける日に、<br><em>ちゃんと釣る。</em></h1>
-    <p class="lead">限られた釣りの日だからこそ、潮と天気を読んで<br>「行くならこの日・この時間」を決める。<br>釣り方は1分の動画でおさらい。</p>
-    <div class="btns"><a class="b main" href="yohou.html">今週末の堤防予報を見る</a><a class="b ghost" href="#videos">1分動画を見る</a></div>
+    <h1>親子で、はじめての<br><em>堤防釣り。</em></h1>
+    <p class="lead">釣り方は1分の動画で。<br>練習はスマホの釣りゲームで。<br>行く日は堤防予報で決めよう！</p>
+    <div class="btns"><a class="b main" href="game3d/">🎣 釣りゲームで遊ぶ</a><a class="b sub" href="#videos">▶ 1分動画を見る</a><a class="b pink" href="yohou.html">🌊 今週末の堤防予報</a></div>
   </div>
-  <div class="polas">
-    <figure class="pola"><img src="img/home/aji_saba.jpg" alt="釣れたアジとサバ"><span>アジ・サバ</span></figure>
-    <figure class="pola"><img src="img/home/tsubasu.jpg" alt="釣れたツバス"><span>ツバス</span></figure>
-    <figure class="pola"><img src="img/home/gashira.jpg" alt="釣れたガシラ"><span>ガシラ</span></figure>
-  </div>
+  <svg class="wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 C 180 0, 360 0, 540 22 S 900 46, 1080 22 S 1320 4, 1440 20 V46 H0z" fill="#eaf7ff"/></svg>
 </div>
 
 <main>
+  <section id="game">
+    <div class="say"><img src="img/home/kid_boy.png" alt=""><p>釣りに行く前に、ゲームで練習しよう！</p></div>
+    <a class="game" href="game3d/">
+      <div class="shots"><img src="img/home/game3d_shot.jpg" alt="ゲーム画面：水中でツバスとやりとり" loading="lazy"><img src="img/home/game3d_res.jpg" alt="ゲーム画面：シロギス23.5cmを図鑑に登録" loading="lazy"></div>
+      <div class="txt">
+        <span class="new">NEW</span>
+        <h3>堤防つりシミュレーター 3D</h3>
+        <ul><li>長押しでためて、はなして投げる</li><li>水中カメラで、魚が近づくのが見える</li><li>アタリでタップ、ぐるぐる回して巻く</li><li>サビキ・ちょい投げ・ウキ・ルアーの4つ</li></ul>
+        <span class="b main">無料で遊ぶ →</span>
+        <p class="note">登録なし・スマホでそのまま遊べます。「やさしい」は長押しだけでも巻けるよ</p>
+      </div>
+    </a>
+  </section>
+
+  <section id="videos">
+    <h2>1分でわかる釣り動画</h2>
+    <div class="say girl"><img src="img/home/kid_girl.png" alt=""><p>結び方も道具のことも、1分でわかるよ！</p></div>
+    <div class="vids">
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>子どもと初めての堤防釣り 持ち物5つ</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>サビキはなぜ釣れる？</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>潮ってなんで満ちたり引いたりするの？</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>素手でさわったらアカン魚3選</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>リールは右巻き？左巻き？</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>ユニノットの結び方</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>外掛け結び（針の結び方）</a>
+      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>ダイソーでショアジギング一式</a>
+    </div>
+  </section>
+
+  <div class="band safe"><span class="em">🦺</span><p>釣りに行くときは<br>ライフジャケット！<small>立入禁止の場所には入らない。<br>大人といっしょに行こう</small></p></div>
+
   <!--DAILY-->
   <section id="today">
     <h2>今日の堤防情報 <small class="upd">2026年12月7日（月） 更新</small></h2>
@@ -137,58 +178,45 @@ footer a{color:#fff}
     <h2>釣果ラボでできること</h2>
     <p class="sec-sub">どれも無料。スマホでそのまま使えます。</p>
     <div class="grid">
-      <a class="card" href="yohou.html"><div class="ic">🌊</div><h3>堤防予報</h3><p>潮回り・満潮干潮・まずめ・風・波から、行ける日の「いちばん釣れそうな時間」を判定します。</p><div class="go">予報を見る →</div></a>
-      <a class="card" href="post.html"><div class="ic">📷</div><h3>予報を画像でシェア</h3><p>今週末の予報を1枚の画像に。釣り仲間に送ったり、SNSに載せたりできます。</p><div class="go">画像を作る →</div></a>
-      <a class="card" href="log.html"><div class="ic">📒</div><h3>釣果ノート</h3><p>行った日を記録すると、その日の潮・風・波と予報の判定を自動で添えます。</p><div class="go">ノートを開く →</div></a>
+      <a class="card" href="game3d/"><div class="ic">🎮</div><h3>釣りゲーム</h3><p>投げて、待って、合わせて、巻く。時間と潮で釣れる魚が変わります。</p><div class="go">遊ぶ →</div></a>
+      <a class="card" href="yohou.html"><div class="ic">🌊</div><h3>堤防予報</h3><p>潮・満潮干潮・まずめ・風・波から、行ける日の「いちばん釣れそうな時間」がわかります。</p><div class="go">予報を見る →</div></a>
+      <a class="card" href="log.html"><div class="ic">📒</div><h3>釣果ノート</h3><p>行った日を記録すると、その日の潮・風・波を自動で添えます。親子の思い出に。</p><div class="go">ノートを開く →</div></a>
+      <a class="card" href="post.html"><div class="ic">📷</div><h3>予報を画像でシェア</h3><p>今週末の予報を1枚の画像に。家族や友だちに送れます。</p><div class="go">画像を作る →</div></a>
     </div>
   </section>
 
   <section>
-    <h2>最近の釣果</h2>
+    <h2>堤防で釣れる魚</h2>
     <p class="sec-sub">身近な堤防で、サビキやルアーで釣った魚たち。</p>
     <div class="catch">
-      <figure><img src="img/home/aji.jpg" alt="アジ" loading="lazy"><figcaption>アジ<small>黄色い尾びれがきれいな1匹</small></figcaption></figure>
-      <figure><img src="img/home/aji_saba.jpg" alt="アジとサバ" loading="lazy"><figcaption>アジ・サバ<small>サビキで数釣り</small></figcaption></figure>
-      <figure><img src="img/home/tsubasu.jpg" alt="ツバス" loading="lazy"><figcaption>ツバス<small>ハマチの小さいころ</small></figcaption></figure>
+      <figure><img src="img/home/aji.jpg" alt="アジ" loading="lazy"><figcaption>アジ<small>黄色い尾びれがきれい</small></figcaption></figure>
+      <figure><img src="img/home/aji_saba.jpg" alt="アジとサバ" loading="lazy"><figcaption>アジ・サバ<small>サビキでたくさん釣れる</small></figcaption></figure>
+      <figure><img src="img/home/tsubasu.jpg" alt="ツバス" loading="lazy"><figcaption>ツバス<small>大きくなるとハマチ・ブリ</small></figcaption></figure>
       <figure><img src="img/home/gashira.jpg" alt="ガシラ" loading="lazy"><figcaption>ガシラ<small>カサゴの関西での呼び名</small></figcaption></figure>
-      <figure><img src="img/home/hero.jpg" alt="夕まずめの堤防" loading="lazy"><figcaption>夕まずめ<small>日の入り前後がいちばんの時合い</small></figcaption></figure>
     </div>
   </section>
 
-  <div class="band" style="background-image:url(img/home/band_evening.jpg);background-position:center 45%"><p>日が沈む前の30分が、勝負。<small>まずめの時間は、堤防予報でチェック</small></p></div>
-
-  <section id="videos">
-    <h2>1分でわかる釣り動画</h2>
-    <p class="sec-sub">結び方や道具のことを、ショート動画で解説しています。</p>
-    <div class="vids">
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>ユニノットの結び方</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>クリンチノットの結び方</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>電車結び（糸と糸をつなぐ）</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>外掛け結び（針の結び方）</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>チチワ結び</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>竿のガイドに糸を通す</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>ダイソーでショアジギング一式</a>
-      <a class="vid" href="https://www.youtube.com/@choka_lab/shorts" target="_blank" rel="noopener"><i>▶</i>リールに糸を巻く方法</a>
-    </div>
-  </section>
-
-  <div class="band" style="background-image:url(img/home/band_blue.jpg);background-position:center 40%"><p>道具は、長く使える定番を。<small>動画で紹介した「次にそろえたい」品</small></p></div>
+  <div class="band blue"><span class="em">🎣</span><p>道具は、はじめての一式から。<small>まずはサビキ釣りから始めるのがおすすめ</small></p></div>
 
   <section id="gear">
     <h2>おすすめの釣り道具</h2>
-    <p class="sec-sub">動画で紹介した道具の「次にそろえたい定番品」をまとめています。</p>
+    <div class="say"><img src="img/home/kid_boy.png" alt=""><p>釣り方ごとに、そろえる物をまとめたよ！</p></div>
     <div class="grid">
-      <a class="card" href="https://room.rakuten.co.jp/room_ea357ff9d4/items" target="_blank" rel="noopener sponsored"><div class="ic">🎣</div><h3>楽天ROOM</h3><p>ショアジギング・サビキ釣りの、はじめての一式。</p><div class="go">ROOMを見る →</div><p class="pr">※PR：リンクから商品が購入されると、釣果ラボに紹介料が入ることがあります。</p></a>
+      <a class="card" href="https://room.rakuten.co.jp/room_ea357ff9d4/1800012930233289" target="_blank" rel="noopener sponsored"><div class="ic">🐟</div><h3>サビキ釣りの一式</h3><p>小アジから青物まで。いちばんはじめにおすすめ。</p><div class="go">見る →</div></a>
+      <a class="card" href="https://room.rakuten.co.jp/room_ea357ff9d4/1800012969017233" target="_blank" rel="noopener sponsored"><div class="ic">🪝</div><h3>ちょい投げの一式</h3><p>キス・ハゼ・ガシラをねらう。</p><div class="go">見る →</div></a>
+      <a class="card" href="https://room.rakuten.co.jp/room_ea357ff9d4/1800012969028391" target="_blank" rel="noopener sponsored"><div class="ic">🎈</div><h3>ウキ釣りの一式</h3><p>ウキがしずむのが見えて楽しい。</p><div class="go">見る →</div></a>
+      <a class="card" href="https://room.rakuten.co.jp/room_ea357ff9d4/1800012929395168" target="_blank" rel="noopener sponsored"><div class="ic">✨</div><h3>ショアジギングの一式</h3><p>ダイソーの次に。青物をねらう。</p><div class="go">見る →</div></a>
     </div>
+    <p class="pr">※PR：楽天ROOMのリンクから商品が購入されると、釣果ラボに紹介料が入ることがあります。</p>
   </section>
 
   <section id="about">
-    <h2>自己紹介</h2>
+    <h2>釣果ラボについて</h2>
     <div class="about">
-      <img src="img/home/logo_kids.png" alt="釣果ラボのロゴ">
+      <div class="kids"><img src="img/home/kid_boy.png" alt=""><img src="img/home/kid_girl.png" alt=""></div>
       <div>
-        <p style="margin:0 0 6px"><b>釣果ラボ</b>　週末に堤防へ通う釣り人。</p>
-        <p style="margin:0;color:var(--sub);font-size:14px">サビキのアジ・サバ、ショアジギングのツバス、根魚のガシラなど、身近な堤防で釣れる魚をねらっています。行ける日が少ないからこそ、潮と天気を読んで「当たりの日」に行く。そのための道具を作って公開しています。</p>
+        <p style="margin:0 0 6px;font-weight:900">釣果ラボ　こどもと学ぶ 釣りの教室</p>
+        <p style="margin:0;color:var(--sub);font-size:14px">週末に堤防へ通う釣り人が、親子で楽しめる釣りの基本を、1分の動画・釣りゲーム・堤防予報でお届けしています。見て、学んで、釣りがもっと好きになる！</p>
         <div class="sns" id="sns"></div>
       </div>
     </div>
@@ -196,7 +224,7 @@ footer a{color:#fff}
 </main>
 
 <footer>
-  <p>© 釣果ラボ　｜　<a href="yohou.html">堤防予報</a>　｜　<a href="log.html">釣果ノート</a></p>
+  <p>© 釣果ラボ　｜　<a href="game3d/">釣りゲーム</a>　｜　<a href="yohou.html">堤防予報</a>　｜　<a href="log.html">釣果ノート</a></p>
   <p>釣り場では立入禁止の場所に入らず、ライフジャケットを着けましょう。</p>
 </footer>
 <script src="forecast.js?v=20261202"></script>
